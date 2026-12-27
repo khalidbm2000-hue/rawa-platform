@@ -45,8 +45,8 @@ export async function POST(request: Request) {
       district.length < 2 ||
       district.length > 100 ||
       location.length < 5 ||
-      location.length > 1000 ||
-      notes.length > 1000 ||
+      location.length > 500 ||
+      notes.length > 500 ||
       input.consent !== true
     ) {
       return NextResponse.json(
