@@ -1,1 +1,130 @@
+"use client";
 
+import { FormEvent, useState } from "react";
+import { CheckCircle2, Droplets, MapPin, Package, Phone, ShieldCheck, Truck } from "lucide-react";
+
+type FormState = {
+  customer_name: string;
+  phone: string;
+  brand: string;
+  quantity: string;
+  district: string;
+  delivery_location: string;
+  notes: string;
+  consent: boolean;
+};
+
+const initialForm: FormState = {
+  customer_name: "",
+  phone: "",
+  brand: "صفا",
+  quantity: "20",
+  district: "",
+  delivery_location: "",
+  notes: "",
+  consent: false,
+};
+
+export default function Home() {
+  const [form, setForm] = useState<FormState>(initialForm);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  function update<K extends keyof FormState>(key: K, value: FormState[K]) {
+    setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  async function submitOrder(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage(null);
+    setLoading(true);
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, quantity: Number(form.quantity) }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "تعذر إرسال الطلب حالياً.");
+      setMessage({ type: "success", text: "شكراً لطلبك من رواء. تم استلام طلبك بنجاح، وسيقوم المورد بالتواصل معك لتأكيد التفاصيل والتوصيل." });
+      setForm(initialForm);
+    } catch (error) {
+      setMessage({ type: "error", text: error instanceof Error ? error.message : "حدث خطأ غير متوقع." });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="min-h-screen overflow-hidden">
+      <header className="site-header">
+        <div className="container flex h-20 items-center justify-between">
+          <a href="#" className="flex items-center gap-3" aria-label="رواء الرئيسية">
+            <span className="brand-mark"><Droplets size={25} strokeWidth={2.4} /></span>
+            <span><span className="block text-xl font-extrabold tracking-tight text-slate-900">رواء</span><span className="block text-[10px] font-semibold tracking-[0.28em] text-blue-600">RAWA</span></span>
+          </a>
+          <a href="#order" className="header-cta">اطلب الآن</a>
+        </div>
+      </header>
+
+      <section className="hero-section">
+        <div className="container grid items-center gap-12 py-16 md:grid-cols-[1.05fr_.95fr] md:py-24">
+          <div className="relative z-10">
+            <span className="eyebrow"><span className="eyebrow-dot" /> طلبات مياه بالجملة في جدة</span>
+            <h1 className="mt-6 text-4xl font-black leading-[1.35] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.65rem]">مياهك بالجملة،<br /><span className="text-blue-600">بطلب أسهل.</span></h1>
+            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">اطلب كراتين المياه التي تحتاجها بكل سهولة. أرسل طلبك عبر رواء، وسيتواصل معك المورد لتأكيد الكمية والتوصيل.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#order" className="primary-button">ابدأ طلبك <span aria-hidden>←</span></a>
+              <a href="#how" className="secondary-button">كيف تعمل رواء؟</a>
+            </div>
+            <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm font-semibold text-slate-600">
+              <span className="inline-flex items-center gap-2"><MapPin size={17} className="text-blue-600" /> جدة حالياً</span>
+              <span className="inline-flex items-center gap-2"><Package size={17} className="text-blue-600" /> طلبات بالجملة</span>
+              <span className="inline-flex items-center gap-2"><ShieldCheck size={17} className="text-blue-600" /> طلب سهل وواضح</span>
+            </div>
+          </div>
+          <div className="hero-visual">
+            <div className="water-orb orb-one" /><div className="water-orb orb-two" />
+            <div className="water-card">
+              <div className="flex items-center justify-between"><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">طلب بالجملة</span><Droplets className="text-blue-500" size={23} /></div>
+              <div className="bottle-scene"><div className="bottle bottle-back" /><div className="bottle bottle-front"><span>RAWA</span></div><div className="bottle bottle-side" /></div>
+              <div className="mt-5 border-t border-slate-100 pt-4"><div className="flex items-center justify-between"><span className="font-bold text-slate-900">مياه صفا</span><span className="text-sm text-slate-500">العلامة التجارية</span></div><div className="mt-3 flex items-center justify-between"><span className="text-2xl font-black text-blue-700">20 <small className="text-sm font-semibold text-slate-500">كرتون</small></span><span className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">أرسل طلبك</span></div></div>
+            </div>
+            <div className="floating-note"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><CheckCircle2 size={19} /></span><span><b className="block text-sm text-slate-900">خطوات بسيطة</b><small className="text-slate-500">من الطلب إلى التواصل</small></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" className="container py-16 md:py-20">
+        <div className="mx-auto max-w-2xl text-center"><span className="section-kicker">كيف تعمل رواء؟</span><h2 className="section-title">ثلاث خطوات وتكون أرسلت طلبك</h2><p className="mt-3 leading-7 text-slate-500">نستقبل طلبك ونحيله للمورد ليتواصل معك مباشرة لتأكيد التفاصيل.</p></div>
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {[{n:"01",icon:<Package size={22}/>,title:"حدد طلبك",desc:"اختر العلامة التجارية والكمية المطلوبة."},{n:"02",icon:<Phone size={22}/>,title:"أرسل بياناتك",desc:"أدخل رقم التواصل وموقع التسليم في جدة."},{n:"03",icon:<Truck size={22}/>,title:"تواصل مع المورد",desc:"يتم تحويل طلبك للمورد ليتواصل معك ويؤكد التفاصيل."}].map((item)=><div className="step-card" key={item.n}><span className="step-number">{item.n}</span><span className="step-icon">{item.icon}</span><h3 className="mt-5 text-lg font-extrabold text-slate-900">{item.title}</h3><p className="mt-2 text-sm leading-7 text-slate-500">{item.desc}</p></div>)}
+        </div>
+      </section>
+
+      <section id="order" className="order-section py-16 md:py-20">
+        <div className="container grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
+          <div className="pt-3"><span className="section-kicker">ابدأ الآن</span><h2 className="mt-4 text-3xl font-black leading-relaxed text-slate-950 sm:text-4xl">اطلب مياهك<br /><span className="text-blue-600">من رواء.</span></h2><p className="mt-4 max-w-md leading-8 text-slate-600">عبّئ البيانات التالية وسنستقبل طلبك. إرسال الطلب لا يعني تأكيد توفر الكمية أو موعد التوصيل؛ المورد سيتواصل معك للتأكيد.</p><div className="mt-8 rounded-2xl border border-blue-100 bg-white/80 p-5"><div className="flex gap-3"><ShieldCheck className="mt-1 shrink-0 text-blue-600" size={22}/><p className="text-sm leading-7 text-slate-600">لن تُستخدم بيانات التواصل والموقع إلا لمعالجة طلبك ومشاركتها مع المورد لهذا الغرض.</p></div></div></div>
+          <form onSubmit={submitOrder} className="order-form">
+            <div className="mb-7"><h3 className="text-xl font-extrabold text-slate-900">نموذج الطلب</h3><p className="mt-1 text-sm text-slate-500">جميع الحقول المعلّمة مطلوبة.</p></div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="field-label">الاسم الكامل<input required minLength={2} maxLength={100} value={form.customer_name} onChange={(e)=>update("customer_name",e.target.value)} placeholder="اكتب اسمك" className="field-input" /></label>
+              <label className="field-label">رقم الجوال<input required inputMode="numeric" pattern="05[0-9]{8}" maxLength={10} value={form.phone} onChange={(e)=>update("phone",e.target.value.replace(/\D/g,"").slice(0,10))} placeholder="05xxxxxxxx" className="field-input" /></label>
+              <label className="field-label">العلامة التجارية<select value={form.brand} onChange={(e)=>update("brand",e.target.value)} className="field-input"><option value="صفا">صفا</option></select></label>
+              <label className="field-label">الكمية (كرتون)<input required type="number" min="1" max="10000" step="1" value={form.quantity} onChange={(e)=>update("quantity",e.target.value)} className="field-input" /></label>
+              <label className="field-label sm:col-span-2">الحي في جدة<input required minLength={2} maxLength={100} value={form.district} onChange={(e)=>update("district",e.target.value)} placeholder="مثال: حي الصفا" className="field-input" /></label>
+              <label className="field-label sm:col-span-2">العنوان التفصيلي أو رابط الموقع<textarea required minLength={5} maxLength={1000} rows={3} value={form.delivery_location} onChange={(e)=>update("delivery_location",e.target.value)} placeholder="اكتب العنوان أو أضف رابط موقعك على الخريطة" className="field-input resize-y" /></label>
+              <label className="field-label sm:col-span-2">ملاحظات إضافية <span className="font-normal text-slate-400">(اختياري)</span><textarea maxLength={1000} rows={2} value={form.notes} onChange={(e)=>update("notes",e.target.value)} placeholder="أي تفاصيل تساعد في تنفيذ طلبك" className="field-input resize-y" /></label>
+            </div>
+            <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-7 text-slate-600"><input type="checkbox" checked={form.consent} onChange={(e)=>update("consent",e.target.checked)} required className="mt-2 h-4 w-4 accent-blue-600" /><span>أوافق على استخدام بياناتي ومشاركتها مع المورد لغرض معالجة هذا الطلب والتواصل معي بشأنه.</span></label>
+            {message && <div role="status" className={message.type === "success" ? "mt-5 rounded-xl bg-emerald-50 p-4 text-sm leading-7 text-emerald-800" : "mt-5 rounded-xl bg-red-50 p-4 text-sm leading-7 text-red-700"}>{message.text}</div>}
+            <button type="submit" disabled={loading} className="primary-button mt-6 w-full justify-center disabled:cursor-not-allowed disabled:opacity-60">{loading ? "جارٍ إرسال الطلب..." : "إرسال الطلب"}</button>
+            <p className="mt-4 text-center text-xs text-slate-400">رواء وسيط لاستقبال الطلبات وتحويلها للمورد، وليست جهة التوصيل.</p>
+          </form>
+        </div>
+      </section>
+
+      <footer className="border-t border-slate-100 bg-white py-8"><div className="container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-right"><div className="flex items-center gap-2 font-extrabold text-slate-800"><Droplets size={19} className="text-blue-600"/> رواء RAWA</div><p className="text-xs text-slate-400">© {new Date().getFullYear()} رواء. جميع الحقوق محفوظة.</p><span className="text-xs text-slate-500">خدمات طلب المياه بالجملة في جدة</span></div></footer>
+    </main>
+  );
+}
