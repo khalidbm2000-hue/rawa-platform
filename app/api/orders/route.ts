@@ -33,8 +33,10 @@ export async function POST(request: Request) {
     const district = typeof input.district === "string" ? input.district.trim() : "";
     const location = typeof input.delivery_location === "string" ? input.delivery_location.trim() : "";
     const notes = typeof input.notes === "string" ? input.notes.trim() : "";
+    const website = typeof input.website === "string" ? input.website.trim() : "";
 
     if (
+      website.length > 0 ||
       name.length < 2 ||
       name.length > 100 ||
       !/^05\d{8}$/.test(phone) ||
