@@ -114,6 +114,10 @@ export default function AdminPage() {
       setNotice("الكمية المباعة يجب أن تكون رقماً صحيحاً من صفر وحتى الكمية المطلوبة.");
       return;
     }
+    if (draft.status === "delivered" && sold < 1) {
+      setNotice("لا يمكن تسجيل الطلب كمُسلّم دون تسجيل كمية تم بيعها وتسليمها فعلياً.");
+      return;
+    }
     setSavingId(order.id);
     setNotice("");
     const { error } = await supabase.from("orders").update({
