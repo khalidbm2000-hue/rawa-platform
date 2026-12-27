@@ -31,8 +31,6 @@ const STATUSES = [
   { value: "cancelled", label: "ملغي" },
 ];
 
-const STATUS_LABELS = Object.fromEntries(STATUSES.map((item) => [item.value, item.label]));
-
 export default function AdminPage() {
   const supabase = useMemo(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
