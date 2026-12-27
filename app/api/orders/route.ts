@@ -1,29 +1,53 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+const MAX_BODY_BYTES = 16 * 1024;
+
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const contentType = request.headers.get("content-type") || "";
+    if (!contentType.toLowerCase().includes("application/json")) {
+      return NextResponse.json({ error: "نوع البيانات المرسلة غير مدعوم." }, { status: 415 });
+    }
 
-    const name = String(body.customer_name || "").trim();
-    const phone = String(body.phone || "").trim();
-    const brand = String(body.brand || "").trim();
-    const quantity = Number(body.quantity);
-    const district = String(body.district || "").trim();
-    const location = String(body.delivery_location || "").trim();
-    const notes = String(body.notes || "").trim();
+    const declaredLength = Number(request.headers.get("content-length") || 0);
+    if (declaredLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "حجم الطلب أكبر من المسموح." }, { status: 413 });
+    }
+
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "حجم الطلب أكبر من المسموح." }, { status: 413 });
+    }
+
+    const body: unknown = JSON.parse(rawBody);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "صيغة الطلب غير صحيحة." }, { status: 400 });
+    }
+
+    const input = body as Record<string, unknown>;
+    const name = typeof input.customer_name === "string" ? input.customer_name.trim() : "";
+    const phone = typeof input.phone === "string" ? input.phone.trim() : "";
+    const brand = typeof input.brand === "string" ? input.brand.trim() : "";
+    const quantity = Number(input.quantity);
+    const district = typeof input.district === "string" ? input.district.trim() : "";
+    const location = typeof input.delivery_location === "string" ? input.delivery_location.trim() : "";
+    const notes = typeof input.notes === "string" ? input.notes.trim() : "";
 
     if (
       name.length < 2 ||
       name.length > 100 ||
       !/^05\d{8}$/.test(phone) ||
       brand !== "صفا" ||
-      !Number.isInteger(quantity) ||
+      !Number.isSafeInteger(quantity) ||
       quantity < 1 ||
       quantity > 10000 ||
       district.length < 2 ||
+      district.length > 100 ||
       location.length < 5 ||
-      body.consent !== true
+      location.length > 1000 ||
+      notes.length > 1000 ||
+      input.consent !== true
     ) {
       return NextResponse.json(
         { error: "يرجى التأكد من صحة البيانات." },
@@ -41,7 +65,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabase = createClient(url, key);
+    const supabase = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
 
     const { error } = await supabase.from("orders").insert({
       customer_name: name,
@@ -51,18 +77,18 @@ export async function POST(request: Request) {
       district,
       delivery_location: location,
       notes: notes || null,
-      consent: true
+      consent: true,
     });
 
     if (error) {
-      console.error(error.message);
+      console.error("Order insert failed:", error.code || "unknown");
       return NextResponse.json(
-        { error: "تعذر حفظ الطلب." },
+        { error: "تعذر حفظ الطلب حالياً. حاول مرة أخرى." },
         { status: 500 }
       );
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true }, { status: 201 });
   } catch {
     return NextResponse.json(
       { error: "حدث خطأ أثناء معالجة الطلب." },
