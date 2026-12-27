@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createClient, Session } from "@supabase/supabase-js";
-import { LogOut, RefreshCw, Search, ShieldCheck } from "lucide-react";
+import { Download, LogOut, RefreshCw, Search, ShieldCheck } from "lucide-react";
 
 type Order = {
   id: string;
@@ -133,6 +133,30 @@ export default function AdminPage() {
     setSavingId(null);
   }
 
+  function exportCsv() {
+    const headers = ["رقم الطلب", "الاسم", "الجوال", "العلامة", "الكمية المطلوبة", "الكمية المسلّمة", "الحي", "الحالة", "العمولة (ر.س)", "تاريخ الطلب"];
+    const rows = visibleOrders.map((order) => [
+      order.reference_code ?? "",
+      order.customer_name,
+      order.phone,
+      order.brand,
+      order.quantity,
+      order.status === "delivered" ? order.sold_quantity : 0,
+      order.district,
+      order.status,
+      order.commission_amount,
+      new Date(order.created_at).toISOString(),
+    ]);
+    const csv = [headers, ...rows].map((row) => row.map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`).join(",")).join("\\r\\n");
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `rawa-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function signOut() {
     if (supabase) await supabase.auth.signOut();
     setOrders([]);
@@ -196,7 +220,7 @@ export default function AdminPage() {
       <header className="admin-topbar">
         <div><p className="admin-kicker">RAWA / ADMIN</p><h1>إدارة الطلبات</h1></div>
         <div className="admin-actions">
-          <button className="admin-outline" onClick={() => void loadOrders()} disabled={loadingOrders}><RefreshCw size={16} /> تحديث</button>
+          <button className="admin-outline" onClick={exportCsv} disabled={visibleOrders.length === 0}><Download size={16} /> تصدير CSV</button><button className="admin-outline" onClick={() => void loadOrders()} disabled={loadingOrders}><RefreshCw size={16} /> تحديث</button>
           <button className="admin-outline" onClick={() => void signOut()}><LogOut size={16} /> خروج</button>
         </div>
       </header>
