@@ -119,8 +119,8 @@ export default function Home() {
         <div className="container grid items-center gap-12 py-16 md:grid-cols-[1.05fr_.95fr] md:py-24">
           <div className="relative z-10">
             <span className="eyebrow"><span className="eyebrow-dot" /> مياه صفا في جدة، بطلب أسهل</span>
-            <h1 className="mt-6 text-4xl font-black leading-[1.35] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.65rem]">مياه صفا،<br /><span className="text-blue-600">بطلب أسهل.</span></h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">تحتاج كمية مياه لمكتبك أو منزلك أو منشأتك؟ حدّد احتياجك وموقعك، وأرسل طلبك بسهولة. بعدها يتواصل معك المورد مباشرة لتأكيد التفاصيل.</p>
+            <h1 className="mt-6 text-4xl font-black leading-[1.35] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.65rem]">مياهك،<br /><span className="text-blue-600">صارت أقرب.</span></h1>
+            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">بطلب أسهل وتجربة أريح. تحتاج كمية مياه لمكتبك أو منزلك أو منشأتك؟ حدّد احتياجك وموقعك، وأرسل طلبك بسهولة. بعدها يتواصل معك المورد مباشرة لتأكيد التفاصيل.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#order" className="primary-button">اطلب مياهك الآن <span aria-hidden>←</span></a>
               <a href="#how" className="secondary-button">كيف تعمل رواء؟</a>
