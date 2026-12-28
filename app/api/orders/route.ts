@@ -3,7 +3,9 @@ import { createClient } from "@supabase/supabase-js";
 
 const MAX_BODY_BYTES = 16 * 1024;
 
-const ALLOWED_BRANDS = new Set(["صفا","صفاء","بيرين","هناء","لاقيسي","ڤڤيون","نوڤا","كيڤا","برو ماكس","ابيار","ليليا","اكويا","ميلاج","اكوا لايت"]);
+const ALLOWED_BRANDS = new Set(["صفاء","بيرين","هناء","لاقيسي","ڤڤيون","نوڤا","كيڤا","برو ماكس","ابيار","ليليا","اكويا","ميلاج","اكوا لايت"]);
+// Set the supplier price per carton only after confirming the supplier price list.
+const SUPPLIER_PRICE_PER_CARTON_BY_VOLUME: Partial<Record<number, number>> = {};
 
 export async function POST(request: Request) {
   try {
@@ -32,6 +34,8 @@ export async function POST(request: Request) {
     const phone = typeof input.phone === "string" ? input.phone.trim() : "";
     const brand = typeof input.brand === "string" ? input.brand.trim() : "";
     const quantity = Number(input.quantity);
+    const volumeMl = Number(input.volume_ml);
+    const supplierPrice = SUPPLIER_PRICE_PER_CARTON_BY_VOLUME[volumeMl];
     const district = typeof input.district === "string" ? input.district.trim() : "";
     const location = typeof input.delivery_location === "string" ? input.delivery_location.trim() : "";
     const notes = typeof input.notes === "string" ? input.notes.trim() : "";
@@ -43,6 +47,8 @@ export async function POST(request: Request) {
       name.length > 100 ||
       !/^05\d{8}$/.test(phone) ||
       !ALLOWED_BRANDS.has(brand) ||
+      ![200, 330, 600].includes(volumeMl) ||
+      supplierPrice === undefined || !Number.isFinite(supplierPrice) || supplierPrice <= 0 ||
       !Number.isSafeInteger(quantity) ||
       quantity < 1 ||
       quantity > 10000 ||
@@ -77,6 +83,9 @@ export async function POST(request: Request) {
       customer_name: name,
       phone,
       brand,
+      volume_ml: volumeMl,
+      supplier_price_per_carton: supplierPrice,
+      customer_total: (supplierPrice + 2) * quantity,
       quantity,
       district,
       delivery_location: location,
