@@ -118,9 +118,9 @@ export default function Home() {
       <section className="hero-section">
         <div className="container grid items-center gap-12 py-16 md:grid-cols-[1.05fr_.95fr] md:py-24">
           <div className="relative z-10">
-            <span className="eyebrow"><span className="eyebrow-dot" /> مياه صفا في جدة، بطلب أسهل</span>
-            <h1 className="mt-6 text-4xl font-black leading-[1.35] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.65rem]">مياهك،<br /><span className="text-blue-600">صارت أقرب.</span></h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">بطلب أسهل وتجربة أريح. تحتاج كمية مياه لمكتبك أو منزلك أو منشأتك؟ حدّد احتياجك وموقعك، وأرسل طلبك بسهولة. بعدها يتواصل معك المورد مباشرة لتأكيد التفاصيل.</p>
+            <span className="eyebrow"><span className="eyebrow-dot" /> خيارات مياه متعددة في جدة، بطلب أسهل</span>
+            <h1 className="mt-6 text-4xl font-black leading-[1.35] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.65rem]">مياهك صارت أقرب</h1>
+            <p className="mt-4 text-lg font-bold text-blue-700">بطلب أسهل وتجربة أريح</p><p className="mt-3 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">تحتاج كمية مياه لمكتبك أو منزلك أو منشأتك؟ اختر العلامة التجارية والكمية، وحدّد موقعك وأرسل طلبك بسهولة. بعدها يتواصل معك المورد مباشرة لتأكيد التفاصيل.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#order" className="primary-button">اطلب مياهك الآن <span aria-hidden>←</span></a>
               <a href="#how" className="secondary-button">كيف تعمل رواء؟</a>
@@ -136,7 +136,7 @@ export default function Home() {
             <div className="water-card">
               <div className="flex items-center justify-between"><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">تجربة طلب أسهل</span><Droplets className="text-blue-500" size={23} /></div>
               <div className="bottle-scene"><div className="bottle bottle-back" /><div className="bottle bottle-front"><span>RAWA</span></div><div className="bottle bottle-side" /></div>
-              <div className="mt-5 border-t border-slate-100 pt-4"><div className="flex items-center justify-between"><span className="font-bold text-slate-900">مياه صفا</span><span className="text-sm text-slate-500">العلامة التجارية</span></div><div className="mt-3 flex items-center justify-between"><span className="text-2xl font-black text-blue-700">20 <small className="text-sm font-semibold text-slate-500">كرتون</small></span><span className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">أرسل طلبك</span></div></div>
+              <div className="mt-5 border-t border-slate-100 pt-4"><div className="flex items-center justify-between"><span className="font-bold text-slate-900">خيارات المياه</span><span className="text-sm text-slate-500">العلامة التجارية</span></div><div className="mt-3 flex items-center justify-between"><span className="text-2xl font-black text-blue-700">20 <small className="text-sm font-semibold text-slate-500">كرتون</small></span><span className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">أرسل طلبك</span></div></div>
             </div>
             <div className="floating-note"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><CheckCircle2 size={19} /></span><span><b className="block text-sm text-slate-900">خطوات بسيطة</b><small className="text-slate-500">من الطلب إلى التواصل</small></span></div>
           </div>
@@ -158,7 +158,7 @@ export default function Home() {
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="field-label">الاسم الكامل<input required minLength={2} maxLength={100} value={form.customer_name} onChange={(e)=>update("customer_name",e.target.value)} placeholder="اكتب اسمك" className="field-input" /></label>
               <label className="field-label">رقم الجوال<input required inputMode="numeric" pattern="05[0-9]{8}" maxLength={10} value={form.phone} onChange={(e)=>update("phone",e.target.value.replace(/\D/g,"").slice(0,10))} placeholder="05xxxxxxxx" className="field-input" /></label>
-              <label className="field-label">العلامة التجارية<select value={form.brand} onChange={(e)=>update("brand",e.target.value)} className="field-input"><option value="صفا">صفا</option></select></label>
+              <label className="field-label">العلامة التجارية<select value={form.brand} onChange={(e)=>update("brand",e.target.value)} className="field-input"><option value="صفا">صفا</option><option value="صفاء">صفاء</option><option value="بيرين">بيرين</option><option value="هناء">هناء</option><option value="لاقيسي">لاقيسي</option><option value="ڤڤيون">ڤڤيون</option><option value="نوڤا">نوڤا</option><option value="كيڤا">كيڤا</option><option value="برو ماكس">برو ماكس</option><option value="ابيار">ابيار</option><option value="ليليا">ليليا</option><option value="اكويا">اكويا</option><option value="ميلاج">ميلاج</option><option value="اكوا لايت">اكوا لايت</option></select></label>
               <label className="field-label">الكمية (كرتون)<input required type="number" min="1" max="10000" step="1" value={form.quantity} onChange={(e)=>update("quantity",e.target.value)} className="field-input" /></label>
               <label className="field-label sm:col-span-2">الحي في جدة<input required minLength={2} maxLength={100} value={form.district} onChange={(e)=>update("district",e.target.value)} placeholder="مثال: حي الصفا" className="field-input" /></label>
               <label className="field-label sm:col-span-2">العنوان التفصيلي أو رابط الموقع<textarea required minLength={5} maxLength={500} rows={3} value={form.delivery_location} onChange={(e)=>update("delivery_location",e.target.value)} placeholder="اكتب العنوان أو أضف رابط موقعك على الخريطة" className="field-input resize-y" /></label>
@@ -210,7 +210,7 @@ export default function Home() {
         </form>
       </section>
 
-      <footer className="border-t border-slate-100 bg-white py-8"><div className="container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-right"><div className="flex items-center gap-2 font-extrabold text-slate-800"><Droplets size={19} className="text-blue-600"/> رواء RAWA</div><p className="text-xs text-slate-400">© {new Date().getFullYear()} رواء. جميع الحقوق محفوظة.</p><div className="flex flex-wrap items-center gap-4 text-xs text-slate-500"><a href="/privacy" className="hover:text-blue-600">سياسة الخصوصية</a><a href="/terms" className="hover:text-blue-600">الشروط والأحكام</a><a href="#contact" className="hover:text-blue-600">الاستفسارات والشكاوى</a><span>طلبات مياه صفا في جدة</span></div></div></footer>
+      <footer className="border-t border-slate-100 bg-white py-8"><div className="container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-right"><div className="flex items-center gap-2 font-extrabold text-slate-800"><Droplets size={19} className="text-blue-600"/> رواء RAWA</div><p className="text-xs text-slate-400">© {new Date().getFullYear()} رواء. جميع الحقوق محفوظة.</p><div className="flex flex-wrap items-center gap-4 text-xs text-slate-500"><a href="/privacy" className="hover:text-blue-600">سياسة الخصوصية</a><a href="/terms" className="hover:text-blue-600">الشروط والأحكام</a><a href="#contact" className="hover:text-blue-600">الاستفسارات والشكاوى</a><span>طلبات المياه في جدة</span></div></div></footer>
     </main>
   );
 }
