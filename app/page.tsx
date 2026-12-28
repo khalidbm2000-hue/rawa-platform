@@ -108,7 +108,7 @@ export default function Home() {
           </a>
           <nav className="main-nav" aria-label="التنقل الرئيسي">
             <a href="#how">كيف تعمل رواء</a>
-            <a href="#order">اطلب بالجملة</a>
+            <a href="#order">اطلب الآن</a>
             <a href="#contact">تواصل معنا</a>
           </nav>
           <a href="#order" className="header-cta">ابدأ طلبك <span aria-hidden="true">←</span></a>
@@ -118,16 +118,16 @@ export default function Home() {
       <section className="hero-section">
         <div className="container grid items-center gap-12 py-16 md:grid-cols-[1.05fr_.95fr] md:py-24">
           <div className="relative z-10">
-            <span className="eyebrow"><span className="eyebrow-dot" /> طلبات مياه بالجملة في جدة</span>
-            <h1 className="mt-6 text-4xl font-black leading-[1.35] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.65rem]">مياهك بالجملة،<br /><span className="text-blue-600">بطلب أسهل.</span></h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">كل ما تحتاجه لطلب مياه بالجملة يبدأ من هنا. حدّد الكمية وموقعك، وأرسل طلبك في دقائق، ثم يتواصل معك المورد لتأكيد التفاصيل.</p>
+            <span className="eyebrow"><span className="eyebrow-dot" /> مياه صفا في جدة، بطلب أسهل</span>
+            <h1 className="mt-6 text-4xl font-black leading-[1.35] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.65rem]">مياه صفا،<br /><span className="text-blue-600">بطلب أسهل.</span></h1>
+            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">تحتاج كمية مياه لمكتبك أو منزلك أو منشأتك؟ حدّد احتياجك وموقعك، وأرسل طلبك بسهولة. بعدها يتواصل معك المورد مباشرة لتأكيد التفاصيل.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#order" className="primary-button">اطلب مياهك الآن <span aria-hidden>←</span></a>
               <a href="#how" className="secondary-button">كيف تعمل رواء؟</a>
             </div>
             <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm font-semibold text-slate-600">
               <span className="inline-flex items-center gap-2"><MapPin size={17} className="text-blue-600" /> جدة حالياً</span>
-              <span className="inline-flex items-center gap-2"><Package size={17} className="text-blue-600" /> طلبات بالجملة</span>
+              <span className="inline-flex items-center gap-2"><Package size={17} className="text-blue-600" /> طلبات كميات كبيرة</span>
               <span className="inline-flex items-center gap-2"><ShieldCheck size={17} className="text-blue-600" /> خطوات واضحة وآمنة</span>
             </div>
           </div>
@@ -152,7 +152,7 @@ export default function Home() {
 
       <section id="order" className="order-section py-16 md:py-20">
         <div className="container grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
-          <div className="pt-3"><span className="section-kicker">ابدأ الآن</span><h2 className="mt-4 text-3xl font-black leading-relaxed text-slate-950 sm:text-4xl">اطلب مياهك<br /><span className="text-blue-600">من رواء.</span></h2><p className="mt-4 max-w-md leading-8 text-slate-600">عبّئ البيانات التالية وسنستقبل طلبك. إرسال الطلب لا يعني تأكيد توفر الكمية أو موعد التوصيل؛ المورد سيتواصل معك للتأكيد.</p><div className="mt-8 rounded-2xl border border-blue-100 bg-white/80 p-5"><div className="flex gap-3"><ShieldCheck className="mt-1 shrink-0 text-blue-600" size={22}/><p className="text-sm leading-7 text-slate-600">لن تُستخدم بيانات التواصل والموقع إلا لمعالجة طلبك ومشاركتها مع المورد لهذا الغرض.</p></div></div></div>
+          <div className="pt-3"><span className="section-kicker">ابدأ الآن</span><h2 className="mt-4 text-3xl font-black leading-relaxed text-slate-950 sm:text-4xl">ابدأ طلبك<br /><span className="text-blue-600">من رواء.</span></h2><p className="mt-4 max-w-md leading-8 text-slate-600">عبّئ البيانات التالية وسنستقبل طلبك. إرسال الطلب لا يعني تأكيد توفر الكمية أو موعد التوصيل؛ المورد سيتواصل معك للتأكيد.</p><div className="mt-8 rounded-2xl border border-blue-100 bg-white/80 p-5"><div className="flex gap-3"><ShieldCheck className="mt-1 shrink-0 text-blue-600" size={22}/><p className="text-sm leading-7 text-slate-600">لن تُستخدم بيانات التواصل والموقع إلا لمعالجة طلبك ومشاركتها مع المورد لهذا الغرض.</p></div></div></div>
           <form onSubmit={submitOrder} className="order-form">
             <div className="mb-7"><h3 className="text-xl font-extrabold text-slate-900">نموذج الطلب</h3><p className="mt-1 text-sm text-slate-500">جميع الحقول المعلّمة مطلوبة.</p></div>
             <div className="grid gap-5 sm:grid-cols-2">
