@@ -15,6 +15,8 @@ type FormState = {
   consent: boolean;
 };
 
+const SUPPLIER_PRICE_PER_CARTON_BY_VOLUME: Partial<Record<number, number>> = {};
+
 const initialForm: FormState = {
   customer_name: "",
   phone: "",
@@ -37,6 +39,8 @@ export default function Home() {
   const [contactLoading, setContactLoading] = useState(false);
   const [contactNotice, setContactNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [contactWebsite, setContactWebsite] = useState("");
+  const supplierPrice = SUPPLIER_PRICE_PER_CARTON_BY_VOLUME[Number(form.volume_ml)];
+  const totalWithCommission = supplierPrice === undefined ? null : (supplierPrice + 2) * Number(form.quantity || 0);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -176,14 +180,14 @@ export default function Home() {
             <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-7 text-slate-600"><input type="checkbox" checked={form.consent} onChange={(e)=>update("consent",e.target.checked)} required className="mt-2 h-4 w-4 accent-blue-600" /><span>أوافق على استخدام بياناتي ومشاركتها مع المورد لغرض معالجة هذا الطلب والتواصل معي بشأنه.</span></label>
             {message && <div role="status" className={message.type === "success" ? "mt-5 rounded-xl bg-emerald-50 p-4 text-sm leading-7 text-emerald-800" : "mt-5 rounded-xl bg-red-50 p-4 text-sm leading-7 text-red-700"}>{message.text}</div>}
             <input aria-hidden="true" tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(event) => setWebsite(event.target.value)} className="sr-only" />
-            <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-sm leading-7 text-blue-900"><strong>السعر والعمولة</strong><p>سيظهر إجمالي السعر شاملاً عمولة رواء بعد اعتماد سعر المورد لحجم العبوة المختار.</p></div>
-            <button type="submit" disabled={loading} className="primary-button mt-6 w-full justify-center disabled:cursor-not-allowed disabled:opacity-60">{loading ? "جارٍ الإرسال..." : "مراجعة الطلب وتأكيده"}</button>
+            <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-sm leading-7 text-blue-950"><strong>السعر شامل عمولة رواء</strong>{supplierPrice === undefined ? <p>بانتظار اعتماد سعر المورد لعبوة {form.volume_ml} مل. لن يتم إرسال الطلب قبل تحديد السعر بوضوح.</p> : <><p>سعر الكرتون شاملاً العمولة: <b>{(supplierPrice + 2).toLocaleString("ar-SA")} ر.س</b></p><p>الإجمالي لـ {form.quantity} كرتون: <b className="text-lg">{totalWithCommission?.toLocaleString("ar-SA")} ر.س</b></p></>}</div>
+            <button type="submit" disabled={loading || supplierPrice === undefined || !Number.isSafeInteger(Number(form.quantity)) || Number(form.quantity) < 1} className="primary-button mt-6 w-full justify-center disabled:cursor-not-allowed disabled:opacity-60">{loading ? "جارٍ الإرسال..." : supplierPrice === undefined ? "بانتظار اعتماد السعر" : "مراجعة الطلب وتأكيده"}</button>
             <p className="mt-4 text-center text-xs text-slate-400">رواء وسيط لاستقبال الطلبات وتحويلها للمورد، وليست جهة التوصيل.</p>
           </form>
         </div>
       </section>
 
-      {confirming && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-order-title"><div className="w-full max-w-md rounded-[2rem] bg-white p-7 shadow-2xl"><div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Package size={27}/></div><h3 id="confirm-order-title" className="mt-5 text-center text-xl font-black text-slate-950">تأكيد طلبك</h3><p className="mt-2 text-center text-sm leading-7 text-slate-600">راجع تفاصيل طلبك قبل الإرسال. سيتواصل معك المندوب لتأكيد السعر والتوفر وموعد التوصيل.</p><div className="mt-5 rounded-2xl bg-slate-50 p-4 text-sm leading-8"><div className="flex justify-between"><span>العلامة</span><strong>{form.brand}</strong></div><div className="flex justify-between"><span>حجم العبوة</span><strong>{form.volume_ml} مل</strong></div><div className="flex justify-between"><span>الكمية</span><strong>{form.quantity} كرتون</strong></div><div className="flex justify-between"><span>الحي</span><strong>{form.district || "—"}</strong></div></div><div className="mt-6 grid grid-cols-2 gap-3"><button type="button" onClick={()=>setConfirming(false)} className="secondary-button justify-center">مراجعة الطلب</button><button type="button" onClick={()=>void confirmOrder()} disabled={loading} className="primary-button justify-center disabled:opacity-60">{loading ? "جارٍ الإرسال..." : "تأكيد وإرسال"}</button></div></div></div>}
+      {confirming && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-order-title"><div className="w-full max-w-md rounded-[2rem] bg-white p-7 shadow-2xl"><div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Package size={27}/></div><h3 id="confirm-order-title" className="mt-5 text-center text-xl font-black text-slate-950">تأكيد طلبك</h3><p className="mt-2 text-center text-sm leading-7 text-slate-600">راجع تفاصيل طلبك قبل الإرسال. سيتواصل معك المندوب لتأكيد السعر والتوفر وموعد التوصيل.</p><div className="mt-5 rounded-2xl bg-slate-50 p-4 text-sm leading-8"><div className="flex justify-between"><span>العلامة</span><strong>{form.brand}</strong></div><div className="flex justify-between"><span>حجم العبوة</span><strong>{form.volume_ml} مل</strong></div><div className="flex justify-between"><span>الكمية</span><strong>{form.quantity} كرتون</strong></div><div className="flex justify-between"><span>الإجمالي شامل العمولة</span><strong>{totalWithCommission === null ? "بانتظار اعتماد السعر" : `${totalWithCommission.toLocaleString("ar-SA")} ر.س`}</strong></div><div className="flex justify-between"><span>الحي</span><strong>{form.district || "—"}</strong></div></div><div className="mt-6 grid grid-cols-2 gap-3"><button type="button" onClick={()=>setConfirming(false)} className="secondary-button justify-center">مراجعة الطلب</button><button type="button" onClick={()=>void confirmOrder()} disabled={loading} className="primary-button justify-center disabled:opacity-60">{loading ? "جارٍ الإرسال..." : "تأكيد وإرسال"}</button></div></div></div>}
 
       <section id="contact" className="container py-16 md:py-20">
         <div className="mx-auto max-w-2xl text-center">
