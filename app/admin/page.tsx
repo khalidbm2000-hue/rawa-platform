@@ -68,10 +68,13 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
-  const [orders, setOrders] = useState<Order[]>([]);\n  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);\n  const [contactDrafts, setContactDrafts] = useState<Record<string, string>>({});
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
+  const [contactDrafts, setContactDrafts] = useState<Record<string, string>>({});
   const [drafts, setDrafts] = useState<Record<string, { status: string; sold_quantity: string }>>({});
   const [loadingOrders, setLoadingOrders] = useState(false);
-  const [savingId, setSavingId] = useState<string | null>(null);\n  const [savingContactId, setSavingContactId] = useState<string | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [savingContactId, setSavingContactId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [notice, setNotice] = useState("");
@@ -327,7 +330,28 @@ export default function AdminPage() {
           </div>
         )}
       </section>
-      <section className="admin-list-panel" style={{ marginTop: 18 }}>\n        <div className="admin-list-heading"><div><h2>الاستفسارات والشكاوى</h2><p>رسائل العملاء الواردة من نموذج التواصل في الموقع.</p></div><span className="admin-count">{contactMessages.filter((item) => item.status === "new").length} جديدة</span></div>\n        {contactMessages.length === 0 ? <p className="admin-empty">لا توجد رسائل واردة حالياً.</p> : (\n          <div className="admin-order-list">\n            {contactMessages.map((item) => (\n              <article className="admin-order" key={item.id}>\n                <div className="admin-order-head"><div><strong>{item.customer_name || "بدون اسم"}</strong><span>{CONTACT_CATEGORIES[item.category]}</span></div><time>{new Date(item.created_at).toLocaleString("ar-SA")}</time></div>\n                <div className="admin-order-details">\n                  {item.email && <span><b>البريد:</b> <a href={\`mailto:\${item.email}\`}>{item.email}</a></span>}\n                  {item.phone && <span><b>الجوال:</b> <a href={\`tel:\${item.phone}\`}>{item.phone}</a></span>}\n                  <span className="admin-location"><b>الرسالة:</b> {item.message}</span>\n                </div>\n                <div className="admin-edit-row">\n                  <label>حالة الرسالة<select value={contactDrafts[item.id] ?? item.status} onChange={(event) => setContactDrafts((current) => ({ ...current, [item.id]: event.target.value }))}>{CONTACT_STATUSES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>\n                  <button className="admin-save" onClick={() => void saveContactMessage(item)} disabled={savingContactId === item.id}>{savingContactId === item.id ? "جارٍ الحفظ..." : "حفظ الحالة"}</button>\n                </div>\n              </article>\n            ))}\n          </div>\n        )}\n      </section>\n      <footer className="admin-footer"><a href="/">رواء RAWA</a><span>بيانات العملاء مخصصة لمعالجة الطلبات فقط.</span></footer>
+      <section className="admin-list-panel" style={{ marginTop: 18 }}>
+        <div className="admin-list-heading"><div><h2>الاستفسارات والشكاوى</h2><p>رسائل العملاء الواردة من نموذج التواصل في الموقع.</p></div><span className="admin-count">{contactMessages.filter((item) => item.status === "new").length} جديدة</span></div>
+        {contactMessages.length === 0 ? <p className="admin-empty">لا توجد رسائل واردة حالياً.</p> : (
+          <div className="admin-order-list">
+            {contactMessages.map((item) => (
+              <article className="admin-order" key={item.id}>
+                <div className="admin-order-head"><div><strong>{item.customer_name || "بدون اسم"}</strong><span>{CONTACT_CATEGORIES[item.category]}</span></div><time>{new Date(item.created_at).toLocaleString("ar-SA")}</time></div>
+                <div className="admin-order-details">
+                  {item.email && <span><b>البريد:</b> <a href={\`mailto:\${item.email}\`}>{item.email}</a></span>}
+                  {item.phone && <span><b>الجوال:</b> <a href={\`tel:\${item.phone}\`}>{item.phone}</a></span>}
+                  <span className="admin-location"><b>الرسالة:</b> {item.message}</span>
+                </div>
+                <div className="admin-edit-row">
+                  <label>حالة الرسالة<select value={contactDrafts[item.id] ?? item.status} onChange={(event) => setContactDrafts((current) => ({ ...current, [item.id]: event.target.value }))}>{CONTACT_STATUSES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+                  <button className="admin-save" onClick={() => void saveContactMessage(item)} disabled={savingContactId === item.id}>{savingContactId === item.id ? "جارٍ الحفظ..." : "حفظ الحالة"}</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+      <footer className="admin-footer"><a href="/">رواء RAWA</a><span>بيانات العملاء مخصصة لمعالجة الطلبات فقط.</span></footer>
     </main>
   );
 }
