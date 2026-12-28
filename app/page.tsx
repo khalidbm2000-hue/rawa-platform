@@ -42,8 +42,20 @@ export default function Home() {
   async function submitContact(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setContactNotice(null);
-    if (!contact.email.trim() && !contact.phone.trim()) {
+    const email = contact.email.trim();
+    const compactPhone = contact.phone.replace(/[\s()-]/g, "");
+    const emailPattern = /^[A-Z0-9!#$%&'*+/=?^_\x60{|}~-]+(?:\.[A-Z0-9!#$%&'*+/=?^_\x60{|}~-]+)*@[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$/i;
+    const phonePattern = /^(?:05[0-9]{8}|\+9665[0-9]{8}|9665[0-9]{8})$/;
+    if (!email && !compactPhone) {
       setContactNotice({ type: "error", text: "أدخل البريد الإلكتروني أو رقم الجوال للتواصل معك." });
+      return;
+    }
+    if (email && !emailPattern.test(email)) {
+      setContactNotice({ type: "error", text: "صيغة البريد الإلكتروني غير صحيحة. مثال: name@example.com" });
+      return;
+    }
+    if (compactPhone && !phonePattern.test(compactPhone)) {
+      setContactNotice({ type: "error", text: "رقم الجوال غير صحيح. أدخل رقمًا سعوديًا مثل 05XXXXXXXX أو +9665XXXXXXXX." });
       return;
     }
     setContactLoading(true);
@@ -173,16 +185,16 @@ export default function Home() {
               <input maxLength={100} value={contact.customer_name} onChange={(e)=>setContact((v)=>({...v,customer_name:e.target.value}))} placeholder="اسمك" className="field-input" />
             </label>
             <label className="field-label">البريد الإلكتروني <span className="font-normal text-slate-400">(اختياري)</span>
-              <input type="email" maxLength={254} value={contact.email} onChange={(e)=>setContact((v)=>({...v,email:e.target.value}))} placeholder="name@example.com" className="field-input" />
+              <input type="email" maxLength={254} value={contact.email} onChange={(e)=>setContact((v)=>({...v,email:e.target.value}))} placeholder="name@example.com" autoComplete="email" className="field-input" />
             </label>
             <label className="field-label">رقم الجوال <span className="font-normal text-slate-400">(اختياري)</span>
-              <input type="tel" inputMode="tel" maxLength={20} value={contact.phone} onChange={(e)=>setContact((v)=>({...v,phone:e.target.value}))} placeholder="+966 5xxxxxxxx" className="field-input" />
+              <input type="tel" inputMode="tel" maxLength={20} value={contact.phone} onChange={(e)=>setContact((v)=>({...v,phone:e.target.value}))} placeholder="05xxxxxxxx أو +9665xxxxxxxx" pattern="(?:05[0-9]{8}|\\+9665[0-9]{8}|9665[0-9]{8})" title="أدخل رقم جوال سعودي صحيحًا مثل 05XXXXXXXX أو +9665XXXXXXXX" autoComplete="tel" className="field-input" />
             </label>
             <label className="field-label sm:col-span-2">تفاصيل الرسالة
               <textarea required minLength={10} maxLength={3000} rows={5} value={contact.message} onChange={(e)=>setContact((v)=>({...v,message:e.target.value}))} placeholder="اكتب استفسارك أو شكواك بالتفصيل..." className="field-input resize-y" />
             </label>
           </div>
-          <p className="mt-3 text-xs leading-6 text-slate-500">يجب إدخال وسيلة تواصل واحدة على الأقل: البريد الإلكتروني أو رقم الجوال.</p>
+          <p className="mt-3 text-xs leading-6 text-slate-500">يجب إدخال وسيلة تواصل واحدة على الأقل. البريد بصيغة صحيحة، ورقم الجوال السعودي بصيغة 05XXXXXXXX أو +9665XXXXXXXX.</p>
           <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-7 text-slate-600">
             <input type="checkbox" checked={contact.consent} onChange={(e)=>setContact((v)=>({...v,consent:e.target.checked}))} required className="mt-2 h-4 w-4 accent-blue-600" />
             <span>أوافق على استخدام بيانات التواصل التي أدخلتها للرد على رسالتي ومعالجة الاستفسار أو الشكوى.</span>
