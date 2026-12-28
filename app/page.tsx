@@ -210,7 +210,7 @@ export default function Home() {
         </form>
       </section>
 
-      <footer className="border-t border-slate-100 bg-white py-8"><div className="container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-right"><div className="flex items-center gap-2 font-extrabold text-slate-800"><Droplets size={19} className="text-blue-600"/> رواء RAWA</div><p className="text-xs text-slate-400">© {new Date().getFullYear()} رواء. جميع الحقوق محفوظة.</p><div className="flex flex-wrap items-center gap-4 text-xs text-slate-500"><a href="/privacy" className="hover:text-blue-600">سياسة الخصوصية</a><a href="/terms" className="hover:text-blue-600">الشروط والأحكام</a><a href="#contact" className="hover:text-blue-600">الاستفسارات والشكاوى</a><span>خدمات طلب المياه بالجملة في جدة</span></div></div></footer>
+      <footer className="border-t border-slate-100 bg-white py-8"><div className="container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-right"><div className="flex items-center gap-2 font-extrabold text-slate-800"><Droplets size={19} className="text-blue-600"/> رواء RAWA</div><p className="text-xs text-slate-400">© {new Date().getFullYear()} رواء. جميع الحقوق محفوظة.</p><div className="flex flex-wrap items-center gap-4 text-xs text-slate-500"><a href="/privacy" className="hover:text-blue-600">سياسة الخصوصية</a><a href="/terms" className="hover:text-blue-600">الشروط والأحكام</a><a href="#contact" className="hover:text-blue-600">الاستفسارات والشكاوى</a><span>طلبات مياه صفا في جدة</span></div></div></footer>
     </main>
   );
 }
