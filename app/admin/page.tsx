@@ -35,6 +35,7 @@ type Order = {
   phone: string;
   brand: string;
   volume_ml: number;
+  bottles_per_carton: number;
   supplier_price_per_carton: number | null;
   customer_total: number | null;
   quantity: number;
@@ -107,7 +108,7 @@ export default function AdminPage() {
     setNotice("");
     const { data, error } = await supabase
       .from("orders")
-      .select("id,reference_code,customer_name,phone,brand,volume_ml,supplier_price_per_carton,customer_total,quantity,district,delivery_location,notes,status,sold_quantity,commission_per_carton,commission_amount,created_at")
+      .select("id,reference_code,customer_name,phone,brand,volume_ml,bottles_per_carton,supplier_price_per_carton,customer_total,quantity,district,delivery_location,notes,status,sold_quantity,commission_per_carton,commission_amount,created_at")
       .order("created_at", { ascending: false });
     if (error) {
       setNotice("تعذر تحميل الطلبات. تحقق من صلاحية المدير وسياسات قاعدة البيانات.");
@@ -201,13 +202,14 @@ export default function AdminPage() {
   }
 
   function exportCsv() {
-    const headers = ["رقم الطلب", "الاسم", "الجوال", "العلامة", "حجم العبوة (مل)", "الكمية المطلوبة", "سعر الكرتون شامل العمولة", "الإجمالي", "الكمية المسلّمة", "الحي", "الحالة", "العمولة (ر.س)", "تاريخ الطلب"];
+    const headers = ["رقم الطلب", "الاسم", "الجوال", "العلامة", "حجم العبوة (مل)", "عدد الحبات بالكرتون", "الكمية المطلوبة", "سعر الكرتون شامل العمولة", "الإجمالي", "الكمية المسلّمة", "الحي", "الحالة", "العمولة (ر.س)", "تاريخ الطلب"];
     const rows = visibleOrders.map((order) => [
       order.reference_code ?? "",
       order.customer_name,
       order.phone,
       order.brand,
       order.volume_ml,
+      order.bottles_per_carton,
       order.quantity,
       order.supplier_price_per_carton === null ? "" : Number(order.supplier_price_per_carton) + Number(order.commission_per_carton || 2),
       order.customer_total ?? "",
@@ -319,6 +321,7 @@ export default function AdminPage() {
                     <span><b>الجوال:</b> <a href={`tel:${order.phone}`}>{order.phone}</a></span>
                     <span><b>العلامة:</b> {order.brand}</span>
                     <span><b>حجم العبوة:</b> {order.volume_ml ?? "—"} مل</span>
+                    <span><b>عدد الحبات بالكرتون:</b> {order.bottles_per_carton ?? "—"} حبة</span>
                     <span><b>المطلوب:</b> {order.quantity} كرتون</span>
                     <span><b>سعر الكرتون شامل العمولة:</b> {order.supplier_price_per_carton === null ? "غير محدد" : `${(Number(order.supplier_price_per_carton) + Number(order.commission_per_carton || 2)).toLocaleString("ar-SA")} ر.س`}</span>
                     <span><b>إجمالي الطلب:</b> {order.customer_total === null ? "غير محدد" : `${Number(order.customer_total).toLocaleString("ar-SA")} ر.س`}</span>
