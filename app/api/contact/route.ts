@@ -31,7 +31,8 @@ export async function POST(request: Request) {
     const name = typeof input.customer_name === "string" ? input.customer_name.trim() : "";
     const category = typeof input.category === "string" ? input.category.trim() : "";
     const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
-    const phone = typeof input.phone === "string" ? input.phone.trim() : "";
+    const rawPhone = typeof input.phone === "string" ? input.phone.trim() : "";
+    const phone = rawPhone ? normalizeSaudiMobile(rawPhone) : "";
     const message = typeof input.message === "string" ? input.message.trim() : "";
     const website = typeof input.website === "string" ? input.website.trim() : "";
 
@@ -41,13 +42,13 @@ export async function POST(request: Request) {
       !["inquiry", "complaint", "suggestion"].includes(category) ||
       (!email && !phone) ||
       (email && (email.length > 254 || !EMAIL_PATTERN.test(email))) ||
-      (phone && (phone.length > 20 || !PHONE_PATTERN.test(phone))) ||
+      (phone && !SAUDI_MOBILE_PATTERN.test(phone)) ||
       message.length < 10 ||
       message.length > 3000 ||
       input.consent !== true
     ) {
       return NextResponse.json(
-        { error: "تحقق من البيانات، وأدخل البريد الإلكتروني أو رقم الجوال على الأقل." },
+        { error: email && !EMAIL_PATTERN.test(email) ? "صيغة البريد الإلكتروني غير صحيحة. مثال: name@example.com" : phone && !SAUDI_MOBILE_PATTERN.test(phone) ? "رقم الجوال غير صحيح. أدخل رقمًا سعوديًا مثل 05XXXXXXXX أو +9665XXXXXXXX." : "تحقق من البيانات، وأدخل البريد الإلكتروني أو رقم الجوال على الأقل." },
         { status: 400 }
       );
     }
