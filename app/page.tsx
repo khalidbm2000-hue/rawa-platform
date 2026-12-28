@@ -15,7 +15,7 @@ type FormState = {
   consent: boolean;
 };
 
-const SUPPLIER_PRICE_PER_CARTON_BY_VOLUME: Record<number, number> = { 600: 12, 330: 12, 200: 12 };
+const SUPPLIER_PRICE_PER_CARTON_BY_VOLUME: Record<number, number> = { 600: 10, 330: 10, 200: 10 };
 const BOTTLES_PER_CARTON_BY_VOLUME: Record<number, number> = { 600: 30, 330: 40, 200: 48 };
 
 const initialForm: FormState = {
@@ -185,7 +185,7 @@ export default function Home() {
             <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-7 text-slate-600"><input type="checkbox" checked={form.consent} onChange={(e)=>update("consent",e.target.checked)} required className="mt-2 h-4 w-4 accent-blue-600" /><span>أوافق على استخدام بياناتي ومشاركتها مع المورد لغرض معالجة هذا الطلب والتواصل معي بشأنه.</span></label>
             {message && <div role="status" className={message.type === "success" ? "mt-6 flex gap-4 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 text-emerald-950 shadow-sm" : "mt-5 rounded-xl bg-red-50 p-4 text-sm leading-7 text-red-700"}>{message.type === "success" && <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><CheckCircle2 size={25}/></span>}<div>{message.type === "success" && <strong className="mb-1 block text-base font-black">وصل طلبك بنجاح</strong>}<p className="text-sm leading-7">{message.text}</p></div></div>}
             <input aria-hidden="true" tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(event) => setWebsite(event.target.value)} className="sr-only" />
-            <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-sm leading-7 text-blue-950"><strong>تفاصيل السعر</strong><div className="mt-2 grid grid-cols-2 gap-2"><span>سعر المورد للكرتون</span><b>12 ر.س</b><span>عمولة رواء للكرتون</span><b>2 ر.س</b><span>عدد الحبات بالكرتون</span><b>{bottlesPerCarton} حبة</b></div><div className="mt-3 border-t border-blue-200 pt-3"><p>سعر الكرتون عليك شاملاً العمولة: <b>{customerPricePerCarton.toLocaleString("ar-SA")} ر.س</b></p><p>الإجمالي لـ {form.quantity || 0} كرتون: <b className="text-lg">{Number.isFinite(totalWithCommission) ? totalWithCommission.toLocaleString("ar-SA") : "—"} ر.س</b></p></div></div>
+            <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-sm leading-7 text-blue-950"><strong>تفاصيل السعر</strong><div className="mt-2 grid grid-cols-2 gap-2"><span>سعر المورد للكرتون</span><b>{supplierPrice.toLocaleString("ar-SA")} ر.س</b><span>عمولة رواء للكرتون</span><b>2 ر.س</b><span>عدد الحبات بالكرتون</span><b>{bottlesPerCarton} حبة</b></div><div className="mt-3 border-t border-blue-200 pt-3"><p>سعر الكرتون عليك شاملاً العمولة: <b>{customerPricePerCarton.toLocaleString("ar-SA")} ر.س</b></p><p>الإجمالي لـ {form.quantity || 0} كرتون: <b className="text-lg">{Number.isFinite(totalWithCommission) ? totalWithCommission.toLocaleString("ar-SA") : "—"} ر.س</b></p></div></div>
             <button type="submit" disabled={loading || supplierPrice === undefined || !Number.isSafeInteger(Number(form.quantity)) || Number(form.quantity) < 1} className="primary-button mt-6 w-full justify-center disabled:cursor-not-allowed disabled:opacity-60">{loading ? "جارٍ الإرسال..." : supplierPrice === undefined ? "بانتظار اعتماد السعر" : "مراجعة الطلب وتأكيده"}</button>
             <p className="mt-4 text-center text-xs text-slate-400">رواء وسيط لاستقبال الطلبات وتحويلها للمورد، وليست جهة التوصيل.</p>
           </form>
