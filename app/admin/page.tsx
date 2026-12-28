@@ -338,8 +338,8 @@ export default function AdminPage() {
               <article className="admin-order" key={item.id}>
                 <div className="admin-order-head"><div><strong>{item.customer_name || "بدون اسم"}</strong><span>{CONTACT_CATEGORIES[item.category]}</span></div><time>{new Date(item.created_at).toLocaleString("ar-SA")}</time></div>
                 <div className="admin-order-details">
-                  {item.email && <span><b>البريد:</b> <a href={\`mailto:\${item.email}\`}>{item.email}</a></span>}
-                  {item.phone && <span><b>الجوال:</b> <a href={\`tel:\${item.phone}\`}>{item.phone}</a></span>}
+                  {item.email && <span><b>البريد:</b> <a href={`mailto:${item.email}`}>{item.email}</a></span>}
+                  {item.phone && <span><b>الجوال:</b> <a href={`tel:${item.phone}`}>{item.phone}</a></span>}
                   <span className="admin-location"><b>الرسالة:</b> {item.message}</span>
                 </div>
                 <div className="admin-edit-row">
