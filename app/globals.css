@@ -114,3 +114,82 @@ body { margin: 0; background: #fff; color: #0f172a; font-family: Arial, "Tahoma"
   .admin-edit-row label,.admin-commission { width:100%; }
   .admin-footer { flex-direction:column; text-align:center; }
 }
+
+
+/* RAWA modern visual system — first design pass */
+:root {
+  --rawa-ink: #10243b;
+  --rawa-blue: #0878d1;
+  --rawa-deep: #0756a5;
+  --rawa-mist: #f1f8ff;
+}
+body { color:var(--rawa-ink); background:#fff; font-family:Tahoma,Arial,sans-serif; }
+a { text-decoration:none; }
+.site-header { position:sticky; top:0; z-index:30; border-bottom:1px solid rgba(220,233,247,.8); background:rgba(255,255,255,.86); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+.site-nav { min-height:82px; display:flex; align-items:center; justify-content:space-between; gap:28px; }
+.brand-lockup { display:flex; align-items:center; gap:12px; flex-shrink:0; }
+.brand-mark { width:48px; height:48px; border-radius:17px; background:linear-gradient(145deg,#29a9ef,#0756b5); box-shadow:0 10px 24px rgba(7,102,190,.24); }
+.brand-wordmark { display:flex; flex-direction:column; line-height:1.05; }
+.brand-wordmark strong { color:#10243b; font-size:23px; font-weight:950; letter-spacing:-.7px; }
+.brand-wordmark small { margin-top:5px; color:#1680ce; font-size:9px; font-weight:900; letter-spacing:3px; }
+.main-nav { display:flex; align-items:center; justify-content:center; gap:34px; }
+.main-nav a { color:#53677d; font-size:13px; font-weight:800; transition:color .2s; }
+.main-nav a:hover { color:#0878d1; }
+.header-cta { display:inline-flex; align-items:center; gap:12px; border:0; border-radius:13px; padding:13px 19px; color:#fff; background:#0b69bd; box-shadow:0 8px 18px rgba(7,91,170,.16); transition:transform .2s,background .2s; }
+.header-cta:hover { color:#fff; background:#0756a5; transform:translateY(-2px); }
+.hero-section { isolation:isolate; background:radial-gradient(ellipse at 82% 18%,rgba(113,194,249,.24),transparent 36%),radial-gradient(ellipse at 8% 85%,rgba(210,238,255,.65),transparent 32%),linear-gradient(135deg,#f8fcff 0%,#edf7ff 52%,#fff 100%); }
+.hero-section:before { content:""; position:absolute; z-index:-1; inset:0; opacity:.34; background-image:radial-gradient(#91c9ef 1px,transparent 1px); background-size:25px 25px; mask-image:linear-gradient(90deg,transparent,black); }
+.hero-section .container { padding-top:clamp(64px,8vw,112px); padding-bottom:clamp(64px,8vw,112px); }
+.eyebrow { border-color:#cfe7fb; background:rgba(255,255,255,.8); color:#0969b9; box-shadow:0 5px 18px rgba(30,104,164,.05); }
+.hero-section h1 { max-width:650px; font-size:clamp(42px,5.3vw,68px); line-height:1.27; letter-spacing:-2.2px; color:#10243b; }
+.hero-highlight { color:#0878d1; background:linear-gradient(transparent 68%,#c9eaff 68%); }
+.hero-section p { color:#5c7187; font-size:17px; line-height:2.05; }
+.primary-button { border-radius:14px; padding:16px 25px; background:linear-gradient(115deg,#1594e5,#0758b3); box-shadow:0 12px 25px rgba(7,96,177,.22); }
+.primary-button:hover { box-shadow:0 17px 30px rgba(7,96,177,.28); }
+.secondary-button { border-color:#d7e5f2; background:rgba(255,255,255,.72); }
+.hero-visual { min-height:460px; }
+.water-orb { background:linear-gradient(145deg,#c8e9ff 0%,#e8f6ff 55%,#f8fcff 100%); box-shadow:inset -22px -22px 60px rgba(255,255,255,.8),0 30px 80px rgba(58,145,204,.1); }
+.orb-one { width:370px; height:370px; }
+.orb-two { width:450px; height:450px; border-color:rgba(83,165,220,.25); }
+.water-card { width:min(350px,84%); border-radius:30px; padding:25px; box-shadow:0 35px 90px rgba(25,75,116,.16); transform:rotate(-2deg); }
+.bottle-scene { height:205px; }
+.bottle { filter:drop-shadow(0 10px 8px rgba(46,125,179,.08)); }
+.floating-note { right:-8px; bottom:20px; border-radius:17px; box-shadow:0 16px 40px rgba(31,77,115,.14); }
+.section-kicker { color:#0878d1; letter-spacing:.02em; }
+.section-title { color:#10243b; letter-spacing:-.7px; }
+#how { padding-top:clamp(68px,8vw,105px); padding-bottom:clamp(68px,8vw,105px); }
+.step-card { border-color:#e4edf6; border-radius:22px; padding:30px; box-shadow:0 8px 30px rgba(30,76,112,.035); }
+.step-card:hover { border-color:#cce5f8; box-shadow:0 20px 45px rgba(30,91,139,.09); }
+.step-icon { border-radius:16px; color:#0878d1; background:linear-gradient(145deg,#e8f5ff,#f4faff); }
+.order-section { position:relative; overflow:hidden; background:linear-gradient(145deg,#f1f8ff,#f8fbff 52%,#edf7ff); }
+.order-section:before { content:""; position:absolute; width:520px; height:520px; top:-300px; left:-160px; border:1px solid rgba(88,168,222,.14); border-radius:50%; box-shadow:0 0 0 55px rgba(88,168,222,.035),0 0 0 110px rgba(88,168,222,.025); pointer-events:none; }
+.order-form { position:relative; border-color:#e1ebf5; border-radius:26px; box-shadow:0 24px 70px rgba(20,73,112,.075); }
+.field-input { min-height:49px; border-radius:13px; border-color:#dbe6f0; background:#fbfdff; }
+.field-input:focus { border-color:#2994df; box-shadow:0 0 0 4px rgba(41,148,223,.12); background:#fff; }
+#contact { padding-top:clamp(65px,8vw,100px); padding-bottom:clamp(65px,8vw,100px); }
+#contact .order-form { box-shadow:0 22px 65px rgba(20,73,112,.06); }
+footer { background:#fbfdff !important; }
+footer a { transition:color .2s; }
+@media(max-width:850px) {
+  .main-nav { gap:18px; }
+  .main-nav a { font-size:12px; }
+}
+@media(max-width:700px) {
+  .site-nav { min-height:70px; gap:10px; }
+  .main-nav { display:none; }
+  .brand-mark { width:43px; height:43px; border-radius:15px; }
+  .brand-wordmark strong { font-size:21px; }
+  .header-cta { padding:11px 14px; font-size:12px; }
+  .hero-section .container { padding-top:54px; padding-bottom:48px; gap:22px; }
+  .hero-section h1 { font-size:clamp(39px,11vw,52px); letter-spacing:-1.6px; }
+  .hero-section p { font-size:15px; line-height:1.95; }
+  .hero-visual { min-height:350px; }
+  .orb-one { width:280px; height:280px; }
+  .orb-two { width:335px; height:335px; }
+  .water-card { width:min(310px,82%); padding:19px; }
+  .floating-note { right:0; bottom:0; }
+  .step-card { padding:23px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
+}
