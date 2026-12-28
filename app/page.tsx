@@ -7,6 +7,7 @@ type FormState = {
   customer_name: string;
   phone: string;
   brand: string;
+  volume_ml: string;
   quantity: string;
   district: string;
   delivery_location: string;
@@ -17,8 +18,9 @@ type FormState = {
 const initialForm: FormState = {
   customer_name: "",
   phone: "",
-  brand: "صفا",
-  quantity: "20",
+  brand: "صفاء",
+  volume_ml: "600",
+  quantity: "10",
   district: "",
   delivery_location: "",
   notes: "",
@@ -28,6 +30,7 @@ const initialForm: FormState = {
 export default function Home() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [loading, setLoading] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [website, setWebsite] = useState("");
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [contact, setContact] = useState({ customer_name: "", category: "inquiry", email: "", phone: "", message: "", consent: false });
@@ -77,19 +80,24 @@ export default function Home() {
     }
   }
 
-  async function submitOrder(event: FormEvent<HTMLFormElement>) {
+  function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
+    setConfirming(true);
+  }
+
+  async function confirmOrder() {
+    setConfirming(false);
     setLoading(true);
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, quantity: Number(form.quantity), website }),
+        body: JSON.stringify({ ...form, volume_ml: Number(form.volume_ml), quantity: Number(form.quantity), website }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "تعذر إرسال الطلب حالياً.");
-      setMessage({ type: "success", text: "شكراً لطلبك من رواء. تم استلام طلبك بنجاح، وسيقوم المورد بالتواصل معك لتأكيد التفاصيل والتوصيل." });
+      setMessage({ type: "success", text: "تم إرسال طلبك بنجاح. سوف يتواصل معك المندوب في أقرب وقت ممكن. شكراً لثقتكم بنا." });
       setForm(initialForm);
     } catch (error) {
       setMessage({ type: "error", text: error instanceof Error ? error.message : "حدث خطأ غير متوقع." });
@@ -158,7 +166,8 @@ export default function Home() {
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="field-label">الاسم الكامل<input required minLength={2} maxLength={100} value={form.customer_name} onChange={(e)=>update("customer_name",e.target.value)} placeholder="اكتب اسمك" className="field-input" /></label>
               <label className="field-label">رقم الجوال<input required inputMode="numeric" pattern="05[0-9]{8}" maxLength={10} value={form.phone} onChange={(e)=>update("phone",e.target.value.replace(/\D/g,"").slice(0,10))} placeholder="05xxxxxxxx" className="field-input" /></label>
-              <label className="field-label">العلامة التجارية<select value={form.brand} onChange={(e)=>update("brand",e.target.value)} className="field-input"><option value="صفا">صفا</option><option value="صفاء">صفاء</option><option value="بيرين">بيرين</option><option value="هناء">هناء</option><option value="لاقيسي">لاقيسي</option><option value="ڤڤيون">ڤڤيون</option><option value="نوڤا">نوڤا</option><option value="كيڤا">كيڤا</option><option value="برو ماكس">برو ماكس</option><option value="ابيار">ابيار</option><option value="ليليا">ليليا</option><option value="اكويا">اكويا</option><option value="ميلاج">ميلاج</option><option value="اكوا لايت">اكوا لايت</option></select></label>
+              <label className="field-label">العلامة التجارية<select value={form.brand} onChange={(e)=>update("brand",e.target.value)} className="field-input"><option value="صفاء">صفاء</option><option value="بيرين">بيرين</option><option value="هناء">هناء</option><option value="لاقيسي">لاقيسي</option><option value="ڤڤيون">ڤڤيون</option><option value="نوڤا">نوڤا</option><option value="كيڤا">كيڤا</option><option value="برو ماكس">برو ماكس</option><option value="ابيار">ابيار</option><option value="ليليا">ليليا</option><option value="اكويا">اكويا</option><option value="ميلاج">ميلاج</option><option value="اكوا لايت">اكوا لايت</option></select></label>
+              <label className="field-label">حجم العبوة<select value={form.volume_ml} onChange={(e)=>update("volume_ml",e.target.value)} className="field-input"><option value="600">600 مل</option><option value="330">330 مل</option><option value="200">200 مل</option></select></label>
               <label className="field-label">الكمية (كرتون)<input required type="number" min="1" max="10000" step="1" value={form.quantity} onChange={(e)=>update("quantity",e.target.value)} className="field-input" /></label>
               <label className="field-label sm:col-span-2">الحي في جدة<input required minLength={2} maxLength={100} value={form.district} onChange={(e)=>update("district",e.target.value)} placeholder="مثال: حي الصفا" className="field-input" /></label>
               <label className="field-label sm:col-span-2">العنوان التفصيلي أو رابط الموقع<textarea required minLength={5} maxLength={500} rows={3} value={form.delivery_location} onChange={(e)=>update("delivery_location",e.target.value)} placeholder="اكتب العنوان أو أضف رابط موقعك على الخريطة" className="field-input resize-y" /></label>
@@ -167,11 +176,14 @@ export default function Home() {
             <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-7 text-slate-600"><input type="checkbox" checked={form.consent} onChange={(e)=>update("consent",e.target.checked)} required className="mt-2 h-4 w-4 accent-blue-600" /><span>أوافق على استخدام بياناتي ومشاركتها مع المورد لغرض معالجة هذا الطلب والتواصل معي بشأنه.</span></label>
             {message && <div role="status" className={message.type === "success" ? "mt-5 rounded-xl bg-emerald-50 p-4 text-sm leading-7 text-emerald-800" : "mt-5 rounded-xl bg-red-50 p-4 text-sm leading-7 text-red-700"}>{message.text}</div>}
             <input aria-hidden="true" tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(event) => setWebsite(event.target.value)} className="sr-only" />
-            <button type="submit" disabled={loading} className="primary-button mt-6 w-full justify-center disabled:cursor-not-allowed disabled:opacity-60">{loading ? "جارٍ إرسال الطلب..." : "إرسال الطلب"}</button>
+            <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4 text-sm leading-7 text-blue-900"><strong>السعر والعمولة</strong><p>سيظهر إجمالي السعر شاملاً عمولة رواء بعد اعتماد سعر المورد لحجم العبوة المختار.</p></div>
+            <button type="submit" disabled={loading} className="primary-button mt-6 w-full justify-center disabled:cursor-not-allowed disabled:opacity-60">{loading ? "جارٍ الإرسال..." : "مراجعة الطلب وتأكيده"}</button>
             <p className="mt-4 text-center text-xs text-slate-400">رواء وسيط لاستقبال الطلبات وتحويلها للمورد، وليست جهة التوصيل.</p>
           </form>
         </div>
       </section>
+
+      {confirming && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-order-title"><div className="w-full max-w-md rounded-[2rem] bg-white p-7 shadow-2xl"><div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><Package size={27}/></div><h3 id="confirm-order-title" className="mt-5 text-center text-xl font-black text-slate-950">تأكيد طلبك</h3><p className="mt-2 text-center text-sm leading-7 text-slate-600">راجع تفاصيل طلبك قبل الإرسال. سيتواصل معك المندوب لتأكيد السعر والتوفر وموعد التوصيل.</p><div className="mt-5 rounded-2xl bg-slate-50 p-4 text-sm leading-8"><div className="flex justify-between"><span>العلامة</span><strong>{form.brand}</strong></div><div className="flex justify-between"><span>حجم العبوة</span><strong>{form.volume_ml} مل</strong></div><div className="flex justify-between"><span>الكمية</span><strong>{form.quantity} كرتون</strong></div><div className="flex justify-between"><span>الحي</span><strong>{form.district || "—"}</strong></div></div><div className="mt-6 grid grid-cols-2 gap-3"><button type="button" onClick={()=>setConfirming(false)} className="secondary-button justify-center">مراجعة الطلب</button><button type="button" onClick={()=>void confirmOrder()} disabled={loading} className="primary-button justify-center disabled:opacity-60">{loading ? "جارٍ الإرسال..." : "تأكيد وإرسال"}</button></div></div></div>}
 
       <section id="contact" className="container py-16 md:py-20">
         <div className="mx-auto max-w-2xl text-center">
