@@ -4,8 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 const MAX_BODY_BYTES = 16 * 1024;
 
 const ALLOWED_BRANDS = new Set(["صفاء","بيرين","هناء","لاقيسي","ڤڤيون","نوڤا","كيڤا","برو ماكس","ابيار","ليليا","اكويا","ميلاج","اكوا لايت"]);
-// Set the supplier price per carton only after confirming the supplier price list.
-const SUPPLIER_PRICE_PER_CARTON_BY_VOLUME: Partial<Record<number, number>> = {};
+const SUPPLIER_PRICE_PER_CARTON_BY_VOLUME: Record<number, number> = { 600: 12, 330: 12, 200: 12 };
+const BOTTLES_PER_CARTON_BY_VOLUME: Record<number, number> = { 600: 30, 330: 40, 200: 48 };
 
 export async function POST(request: Request) {
   try {
@@ -36,6 +36,7 @@ export async function POST(request: Request) {
     const quantity = Number(input.quantity);
     const volumeMl = Number(input.volume_ml);
     const supplierPrice = SUPPLIER_PRICE_PER_CARTON_BY_VOLUME[volumeMl];
+    const bottlesPerCarton = BOTTLES_PER_CARTON_BY_VOLUME[volumeMl];
     const district = typeof input.district === "string" ? input.district.trim() : "";
     const location = typeof input.delivery_location === "string" ? input.delivery_location.trim() : "";
     const notes = typeof input.notes === "string" ? input.notes.trim() : "";
@@ -88,6 +89,7 @@ export async function POST(request: Request) {
       phone,
       brand,
       volume_ml: volumeMl,
+      bottles_per_carton: bottlesPerCarton,
       supplier_price_per_carton: supplierPrice,
       customer_total: (supplierPrice + 2) * quantity,
       quantity,
