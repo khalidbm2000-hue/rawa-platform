@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "رواء | مياهك بخطوة أسهل",
-  description: "أرسل طلب مياه صفا في جدة بسهولة عبر منصة رواء.",
+  description: "اختر من مجموعة من العلامات التجارية للمياه وأرسل طلبك بسهولة عبر منصة رواء في جدة.",
   applicationName: "RAWA",
 };
 
