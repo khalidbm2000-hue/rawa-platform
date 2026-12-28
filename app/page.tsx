@@ -29,7 +29,11 @@ export default function Home() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [loading, setLoading] = useState(false);
   const [website, setWebsite] = useState("");
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);\n  const [contact, setContact] = useState({ customer_name: "", category: "inquiry", email: "", phone: "", message: "", consent: false });\n  const [contactLoading, setContactLoading] = useState(false);\n  const [contactNotice, setContactNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);\n  const [contactWebsite, setContactWebsite] = useState("");
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [contact, setContact] = useState({ customer_name: "", category: "inquiry", email: "", phone: "", message: "", consent: false });
+  const [contactLoading, setContactLoading] = useState(false);
+  const [contactNotice, setContactNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [contactWebsite, setContactWebsite] = useState("");
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
