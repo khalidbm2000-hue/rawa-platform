@@ -4,6 +4,30 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createClient, Session } from "@supabase/supabase-js";
 import { Download, LogOut, RefreshCw, Search, ShieldCheck } from "lucide-react";
 
+type ContactMessage = {
+  id: string;
+  customer_name: string | null;
+  category: "inquiry" | "complaint" | "suggestion";
+  email: string | null;
+  phone: string | null;
+  message: string;
+  status: "new" | "in_progress" | "replied" | "closed";
+  created_at: string;
+};
+
+const CONTACT_STATUSES = [
+  { value: "new", label: "جديدة" },
+  { value: "in_progress", label: "قيد المعالجة" },
+  { value: "replied", label: "تم الرد" },
+  { value: "closed", label: "مغلقة" },
+];
+
+const CONTACT_CATEGORIES: Record<ContactMessage["category"], string> = {
+  inquiry: "استفسار",
+  complaint: "شكوى",
+  suggestion: "اقتراح",
+};
+
 type Order = {
   id: string;
   reference_code: string | null;
@@ -44,10 +68,10 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);\n  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);\n  const [contactDrafts, setContactDrafts] = useState<Record<string, string>>({});
   const [drafts, setDrafts] = useState<Record<string, { status: string; sold_quantity: string }>>({});
   const [loadingOrders, setLoadingOrders] = useState(false);
-  const [savingId, setSavingId] = useState<string | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);\n  const [savingContactId, setSavingContactId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [notice, setNotice] = useState("");
@@ -93,8 +117,45 @@ export default function AdminPage() {
   }
 
   useEffect(() => {
-    if (isAdmin) void loadOrders();
+    if (isAdmin) { void loadOrders(); void loadContactMessages(); }
   }, [isAdmin]);
+
+  async function loadContactMessages() {
+    if (!supabase || !isAdmin) return;
+    const { data, error } = await supabase
+      .from("contact_messages")
+      .select("id,customer_name,category,email,phone,message,status,created_at")
+      .order("created_at", { ascending: false });
+    if (error) {
+      setNotice("تعذر تحميل الاستفسارات والشكاوى. تحقق من صلاحيات المدير.");
+      return;
+    }
+    const rows = (data ?? []) as ContactMessage[];
+    setContactMessages(rows);
+    setContactDrafts(Object.fromEntries(rows.map((item) => [item.id, item.status])));
+  }
+
+  async function saveContactMessage(item: ContactMessage) {
+    if (!supabase) return;
+    const status = contactDrafts[item.id];
+    if (!CONTACT_STATUSES.some((option) => option.value === status)) {
+      setNotice("حالة الرسالة غير صحيحة.");
+      return;
+    }
+    setSavingContactId(item.id);
+    setNotice("");
+    const { error } = await supabase
+      .from("contact_messages")
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq("id", item.id);
+    if (error) {
+      setNotice("تعذر حفظ حالة الرسالة. تحقق من صلاحيات المدير.");
+    } else {
+      setNotice("تم تحديث حالة الرسالة.");
+      await loadContactMessages();
+    }
+    setSavingContactId(null);
+  }
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -266,7 +327,7 @@ export default function AdminPage() {
           </div>
         )}
       </section>
-      <footer className="admin-footer"><a href="/">رواء RAWA</a><span>بيانات العملاء مخصصة لمعالجة الطلبات فقط.</span></footer>
+      <section className="admin-list-panel" style={{ marginTop: 18 }}>\n        <div className="admin-list-heading"><div><h2>الاستفسارات والشكاوى</h2><p>رسائل العملاء الواردة من نموذج التواصل في الموقع.</p></div><span className="admin-count">{contactMessages.filter((item) => item.status === "new").length} جديدة</span></div>\n        {contactMessages.length === 0 ? <p className="admin-empty">لا توجد رسائل واردة حالياً.</p> : (\n          <div className="admin-order-list">\n            {contactMessages.map((item) => (\n              <article className="admin-order" key={item.id}>\n                <div className="admin-order-head"><div><strong>{item.customer_name || "بدون اسم"}</strong><span>{CONTACT_CATEGORIES[item.category]}</span></div><time>{new Date(item.created_at).toLocaleString("ar-SA")}</time></div>\n                <div className="admin-order-details">\n                  {item.email && <span><b>البريد:</b> <a href={\`mailto:\${item.email}\`}>{item.email}</a></span>}\n                  {item.phone && <span><b>الجوال:</b> <a href={\`tel:\${item.phone}\`}>{item.phone}</a></span>}\n                  <span className="admin-location"><b>الرسالة:</b> {item.message}</span>\n                </div>\n                <div className="admin-edit-row">\n                  <label>حالة الرسالة<select value={contactDrafts[item.id] ?? item.status} onChange={(event) => setContactDrafts((current) => ({ ...current, [item.id]: event.target.value }))}>{CONTACT_STATUSES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>\n                  <button className="admin-save" onClick={() => void saveContactMessage(item)} disabled={savingContactId === item.id}>{savingContactId === item.id ? "جارٍ الحفظ..." : "حفظ الحالة"}</button>\n                </div>\n              </article>\n            ))}\n          </div>\n        )}\n      </section>\n      <footer className="admin-footer"><a href="/">رواء RAWA</a><span>بيانات العملاء مخصصة لمعالجة الطلبات فقط.</span></footer>
     </main>
   );
 }
