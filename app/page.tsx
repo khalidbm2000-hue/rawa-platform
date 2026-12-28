@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { CheckCircle2, Droplets, MapPin, Package, Phone, ShieldCheck, Truck } from "lucide-react";
+import { CheckCircle2, Droplets, Mail, MapPin, MessageSquare, Package, Phone, ShieldCheck, Truck } from "lucide-react";
 
 type FormState = {
   customer_name: string;
@@ -29,10 +29,36 @@ export default function Home() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [loading, setLoading] = useState(false);
   const [website, setWebsite] = useState("");
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);\n  const [contact, setContact] = useState({ customer_name: "", category: "inquiry", email: "", phone: "", message: "", consent: false });\n  const [contactLoading, setContactLoading] = useState(false);\n  const [contactNotice, setContactNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);\n  const [contactWebsite, setContactWebsite] = useState("");
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  async function submitContact(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setContactNotice(null);
+    if (!contact.email.trim() && !contact.phone.trim()) {
+      setContactNotice({ type: "error", text: "أدخل البريد الإلكتروني أو رقم الجوال للتواصل معك." });
+      return;
+    }
+    setContactLoading(true);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...contact, website: contactWebsite }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "تعذر إرسال الرسالة حالياً.");
+      setContactNotice({ type: "success", text: "وصلتنا رسالتك بنجاح. سنراجعها ونتواصل معك عبر بيانات التواصل التي أدخلتها." });
+      setContact({ customer_name: "", category: "inquiry", email: "", phone: "", message: "", consent: false });
+      setContactWebsite("");
+    } catch (error) {
+      setContactNotice({ type: "error", text: error instanceof Error ? error.message : "حدث خطأ غير متوقع." });
+    } finally {
+      setContactLoading(false);
+    }
   }
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
@@ -126,7 +152,44 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-slate-100 bg-white py-8"><div className="container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-right"><div className="flex items-center gap-2 font-extrabold text-slate-800"><Droplets size={19} className="text-blue-600"/> رواء RAWA</div><p className="text-xs text-slate-400">© {new Date().getFullYear()} رواء. جميع الحقوق محفوظة.</p><div className="flex flex-wrap items-center gap-4 text-xs text-slate-500"><a href="/privacy" className="hover:text-blue-600">سياسة الخصوصية</a><a href="/terms" className="hover:text-blue-600">الشروط والأحكام</a><span>خدمات طلب المياه بالجملة في جدة</span></div></div></footer>
+      <section id="contact" className="container py-16 md:py-20">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="section-kicker">نحن نسمعك</span>
+          <h2 className="section-title">الاستفسارات والشكاوى</h2>
+          <p className="mt-3 leading-7 text-slate-500">اكتب رسالتك وسنراجعها، ثم نتواصل معك عبر البريد الإلكتروني أو رقم الجوال الذي تدخله.</p>
+        </div>
+        <form onSubmit={submitContact} className="order-form mx-auto mt-8 max-w-2xl">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="field-label">نوع الرسالة
+              <select value={contact.category} onChange={(e)=>setContact((v)=>({...v,category:e.target.value}))} className="field-input">
+                <option value="inquiry">استفسار</option><option value="complaint">شكوى</option><option value="suggestion">اقتراح</option>
+              </select>
+            </label>
+            <label className="field-label">الاسم <span className="font-normal text-slate-400">(اختياري)</span>
+              <input maxLength={100} value={contact.customer_name} onChange={(e)=>setContact((v)=>({...v,customer_name:e.target.value}))} placeholder="اسمك" className="field-input" />
+            </label>
+            <label className="field-label">البريد الإلكتروني <span className="font-normal text-slate-400">(اختياري)</span>
+              <input type="email" maxLength={254} value={contact.email} onChange={(e)=>setContact((v)=>({...v,email:e.target.value}))} placeholder="name@example.com" className="field-input" />
+            </label>
+            <label className="field-label">رقم الجوال <span className="font-normal text-slate-400">(اختياري)</span>
+              <input type="tel" inputMode="tel" maxLength={20} value={contact.phone} onChange={(e)=>setContact((v)=>({...v,phone:e.target.value}))} placeholder="+966 5xxxxxxxx" className="field-input" />
+            </label>
+            <label className="field-label sm:col-span-2">تفاصيل الرسالة
+              <textarea required minLength={10} maxLength={3000} rows={5} value={contact.message} onChange={(e)=>setContact((v)=>({...v,message:e.target.value}))} placeholder="اكتب استفسارك أو شكواك بالتفصيل..." className="field-input resize-y" />
+            </label>
+          </div>
+          <p className="mt-3 text-xs leading-6 text-slate-500">يجب إدخال وسيلة تواصل واحدة على الأقل: البريد الإلكتروني أو رقم الجوال.</p>
+          <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-7 text-slate-600">
+            <input type="checkbox" checked={contact.consent} onChange={(e)=>setContact((v)=>({...v,consent:e.target.checked}))} required className="mt-2 h-4 w-4 accent-blue-600" />
+            <span>أوافق على استخدام بيانات التواصل التي أدخلتها للرد على رسالتي ومعالجة الاستفسار أو الشكوى.</span>
+          </label>
+          <input aria-hidden="true" tabIndex={-1} autoComplete="off" name="contact_website" value={contactWebsite} onChange={(e)=>setContactWebsite(e.target.value)} className="sr-only" />
+          {contactNotice && <div role="status" className={contactNotice.type === "success" ? "mt-5 rounded-xl bg-emerald-50 p-4 text-sm leading-7 text-emerald-800" : "mt-5 rounded-xl bg-red-50 p-4 text-sm leading-7 text-red-700"}>{contactNotice.text}</div>}
+          <button type="submit" disabled={contactLoading} className="primary-button mt-6 w-full justify-center disabled:cursor-not-allowed disabled:opacity-60">{contactLoading ? "جارٍ إرسال الرسالة..." : "إرسال الرسالة"}</button>
+        </form>
+      </section>
+
+      <footer className="border-t border-slate-100 bg-white py-8"><div className="container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-right"><div className="flex items-center gap-2 font-extrabold text-slate-800"><Droplets size={19} className="text-blue-600"/> رواء RAWA</div><p className="text-xs text-slate-400">© {new Date().getFullYear()} رواء. جميع الحقوق محفوظة.</p><div className="flex flex-wrap items-center gap-4 text-xs text-slate-500"><a href="/privacy" className="hover:text-blue-600">سياسة الخصوصية</a><a href="/terms" className="hover:text-blue-600">الشروط والأحكام</a><a href="#contact" className="hover:text-blue-600">الاستفسارات والشكاوى</a><span>خدمات طلب المياه بالجملة في جدة</span></div></div></footer>
     </main>
   );
 }
