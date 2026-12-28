@@ -3,6 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 
 const MAX_BODY_BYTES = 16 * 1024;
 
+const ALLOWED_BRANDS = new Set(["صفا","صفاء","بيرين","هناء","لاقيسي","ڤڤيون","نوڤا","كيڤا","برو ماكس","ابيار","ليليا","اكويا","ميلاج","اكوا لايت"]);
+
 export async function POST(request: Request) {
   try {
     const contentType = request.headers.get("content-type") || "";
@@ -40,7 +42,7 @@ export async function POST(request: Request) {
       name.length < 2 ||
       name.length > 100 ||
       !/^05\d{8}$/.test(phone) ||
-      brand !== "صفا" ||
+      !ALLOWED_BRANDS.has(brand) ||
       !Number.isSafeInteger(quantity) ||
       quantity < 1 ||
       quantity > 10000 ||
