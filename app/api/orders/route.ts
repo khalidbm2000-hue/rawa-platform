@@ -41,6 +41,10 @@ export async function POST(request: Request) {
     const notes = typeof input.notes === "string" ? input.notes.trim() : "";
     const website = typeof input.website === "string" ? input.website.trim() : "";
 
+    if (supplierPrice === undefined) {
+      return NextResponse.json({ error: "سعر هذا الحجم لم يُعتمد بعد. لن يتم تسجيل الطلب قبل عرض السعر النهائي عليك." }, { status: 409 });
+    }
+
     if (
       website.length > 0 ||
       name.length < 2 ||
@@ -48,7 +52,7 @@ export async function POST(request: Request) {
       !/^05\d{8}$/.test(phone) ||
       !ALLOWED_BRANDS.has(brand) ||
       ![200, 330, 600].includes(volumeMl) ||
-      supplierPrice === undefined || !Number.isFinite(supplierPrice) || supplierPrice <= 0 ||
+      !Number.isFinite(supplierPrice) || supplierPrice <= 0 ||
       !Number.isSafeInteger(quantity) ||
       quantity < 1 ||
       quantity > 10000 ||
