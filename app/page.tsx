@@ -16,7 +16,7 @@ type FormState = {
 };
 
 const CUSTOMER_PRICE_PER_CARTON = 12;
-const WATER_BRANDS = ["صفاء", "بيرين", "هناء", "لاقيسي", "ڤڤيون", "نوڤا", "كيڤا", "برو ماكس", "ابيار", "ليليا", "اكويا", "ميلاج", "اكوا لايت"];
+const WATER_BRANDS = ["صفاء", "بيرين", "هناء", "لاقيسي", "ڤڤيون", "نوڤا", "كيڤا", "برو ماكس", "ابيار", "ليليا", "اكويا", "ميلاج", "أكوا لايف"];
 const BOTTLES_PER_CARTON_BY_VOLUME: Record<number, number> = { 600: 30, 330: 40, 200: 48 };
 
 const initialForm: FormState = {
