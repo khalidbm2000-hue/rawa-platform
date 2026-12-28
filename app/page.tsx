@@ -101,12 +101,17 @@ export default function Home() {
   return (
     <main className="min-h-screen overflow-hidden">
       <header className="site-header">
-        <div className="container flex h-20 items-center justify-between">
-          <a href="#" className="flex items-center gap-3" aria-label="رواء الرئيسية">
+        <div className="container site-nav">
+          <a href="#" className="brand-lockup" aria-label="رواء الرئيسية">
             <span className="brand-mark"><Droplets size={25} strokeWidth={2.4} /></span>
-            <span><span className="block text-xl font-extrabold tracking-tight text-slate-900">رواء</span><span className="block text-[10px] font-semibold tracking-[0.28em] text-blue-600">RAWA</span></span>
+            <span className="brand-wordmark"><strong>رواء</strong><small>RAWA</small></span>
           </a>
-          <a href="#order" className="header-cta">اطلب الآن</a>
+          <nav className="main-nav" aria-label="التنقل الرئيسي">
+            <a href="#how">كيف تعمل رواء</a>
+            <a href="#order">اطلب بالجملة</a>
+            <a href="#contact">تواصل معنا</a>
+          </nav>
+          <a href="#order" className="header-cta">ابدأ طلبك <span aria-hidden="true">←</span></a>
         </div>
       </header>
 
@@ -115,21 +120,21 @@ export default function Home() {
           <div className="relative z-10">
             <span className="eyebrow"><span className="eyebrow-dot" /> طلبات مياه بالجملة في جدة</span>
             <h1 className="mt-6 text-4xl font-black leading-[1.35] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.65rem]">مياهك بالجملة،<br /><span className="text-blue-600">بطلب أسهل.</span></h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">اطلب كراتين المياه التي تحتاجها بكل سهولة. أرسل طلبك عبر رواء، وسيتواصل معك المورد لتأكيد الكمية والتوصيل.</p>
+            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">كل ما تحتاجه لطلب مياه بالجملة يبدأ من هنا. حدّد الكمية وموقعك، وأرسل طلبك في دقائق، ثم يتواصل معك المورد لتأكيد التفاصيل.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#order" className="primary-button">ابدأ طلبك <span aria-hidden>←</span></a>
+              <a href="#order" className="primary-button">اطلب مياهك الآن <span aria-hidden>←</span></a>
               <a href="#how" className="secondary-button">كيف تعمل رواء؟</a>
             </div>
             <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm font-semibold text-slate-600">
               <span className="inline-flex items-center gap-2"><MapPin size={17} className="text-blue-600" /> جدة حالياً</span>
               <span className="inline-flex items-center gap-2"><Package size={17} className="text-blue-600" /> طلبات بالجملة</span>
-              <span className="inline-flex items-center gap-2"><ShieldCheck size={17} className="text-blue-600" /> طلب سهل وواضح</span>
+              <span className="inline-flex items-center gap-2"><ShieldCheck size={17} className="text-blue-600" /> خطوات واضحة وآمنة</span>
             </div>
           </div>
           <div className="hero-visual">
             <div className="water-orb orb-one" /><div className="water-orb orb-two" />
             <div className="water-card">
-              <div className="flex items-center justify-between"><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">طلب بالجملة</span><Droplets className="text-blue-500" size={23} /></div>
+              <div className="flex items-center justify-between"><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">تجربة طلب أسهل</span><Droplets className="text-blue-500" size={23} /></div>
               <div className="bottle-scene"><div className="bottle bottle-back" /><div className="bottle bottle-front"><span>RAWA</span></div><div className="bottle bottle-side" /></div>
               <div className="mt-5 border-t border-slate-100 pt-4"><div className="flex items-center justify-between"><span className="font-bold text-slate-900">مياه صفا</span><span className="text-sm text-slate-500">العلامة التجارية</span></div><div className="mt-3 flex items-center justify-between"><span className="text-2xl font-black text-blue-700">20 <small className="text-sm font-semibold text-slate-500">كرتون</small></span><span className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">أرسل طلبك</span></div></div>
             </div>
