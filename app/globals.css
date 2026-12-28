@@ -361,3 +361,15 @@ footer { border-top-color:#e6eef5 !important;background:#f8fbfe !important; }
   .floating-note { right:0;bottom:0; }
   .step-card { min-height:0;padding:25px; }
 }
+
+
+/* RAWA typography — modern Arabic storefront */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+:root { font-family:"IBM Plex Sans Arabic",sans-serif; }
+html,body,button,input,select,textarea {
+  font-family:"IBM Plex Sans Arabic",sans-serif !important;
+}
+body { font-feature-settings:"kern" 1; }
+h1,h2,h3,h4,h5,h6,strong,b,.brand-wordmark strong {
+  font-weight:700;
+}
