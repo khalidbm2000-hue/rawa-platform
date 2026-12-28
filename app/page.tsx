@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { CheckCircle2, Droplets, Mail, MapPin, MessageSquare, Package, Phone, ShieldCheck, Truck } from "lucide-react";
+import { CheckCircle2, Droplets, MapPin, Package, Phone, ShieldCheck, Truck } from "lucide-react";
 
 type FormState = {
   customer_name: string;
