@@ -2,8 +2,15 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
 const MAX_BODY_BYTES = 16 * 1024;
-const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
-const PHONE_PATTERN = /^[+0-9][0-9 ()-]{6,19}$/;
+const EMAIL_PATTERN = /^[A-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$/i;
+const SAUDI_MOBILE_PATTERN = /^(?:05[0-9]{8}|\+9665[0-9]{8}|9665[0-9]{8})$/;
+
+function normalizeSaudiMobile(value: string) {
+  const compact = value.replace(/[\s()-]/g, "");
+  if (/^05[0-9]{8}$/.test(compact)) return `+966${compact.slice(1)}`;
+  if (/^9665[0-9]{8}$/.test(compact)) return `+${compact}`;
+  return compact;
+}
 
 export async function POST(request: Request) {
   try {
@@ -36,21 +43,26 @@ export async function POST(request: Request) {
     const message = typeof input.message === "string" ? input.message.trim() : "";
     const website = typeof input.website === "string" ? input.website.trim() : "";
 
+    const invalidEmail = Boolean(email) && (email.length > 254 || !EMAIL_PATTERN.test(email));
+    const invalidPhone = Boolean(phone) && !SAUDI_MOBILE_PATTERN.test(phone);
+
     if (
       website ||
       (name.length > 0 && (name.length < 2 || name.length > 100)) ||
       !["inquiry", "complaint", "suggestion"].includes(category) ||
       (!email && !phone) ||
-      (email && (email.length > 254 || !EMAIL_PATTERN.test(email))) ||
-      (phone && !SAUDI_MOBILE_PATTERN.test(phone)) ||
+      invalidEmail ||
+      invalidPhone ||
       message.length < 10 ||
       message.length > 3000 ||
       input.consent !== true
     ) {
-      return NextResponse.json(
-        { error: email && !EMAIL_PATTERN.test(email) ? "صيغة البريد الإلكتروني غير صحيحة. مثال: name@example.com" : phone && !SAUDI_MOBILE_PATTERN.test(phone) ? "رقم الجوال غير صحيح. أدخل رقمًا سعوديًا مثل 05XXXXXXXX أو +9665XXXXXXXX." : "تحقق من البيانات، وأدخل البريد الإلكتروني أو رقم الجوال على الأقل." },
-        { status: 400 }
-      );
+      const error = invalidEmail
+        ? "صيغة البريد الإلكتروني غير صحيحة. مثال: name@example.com"
+        : invalidPhone
+          ? "رقم الجوال غير صحيح. أدخل رقمًا سعوديًا مثل 05XXXXXXXX أو +9665XXXXXXXX."
+          : "تحقق من البيانات، وأدخل البريد الإلكتروني أو رقم الجوال على الأقل.";
+      return NextResponse.json({ error }, { status: 400 });
     }
 
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
