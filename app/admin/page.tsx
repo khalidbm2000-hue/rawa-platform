@@ -284,7 +284,7 @@ export default function AdminPage() {
       <header className="admin-topbar">
         <div><p className="admin-kicker">RAWA / ADMIN</p><h1>إدارة الطلبات</h1></div>
         <div className="admin-actions">
-          <button className="admin-outline" onClick={exportCsv} disabled={visibleOrders.length === 0}><Download size={16} /> تصدير CSV</button><button className="admin-outline" onClick={() => void loadOrders()} disabled={loadingOrders}><RefreshCw size={16} /> تحديث</button>
+          <button className="admin-outline" onClick={exportCsv} disabled={visibleOrders.length === 0}><Download size={16} /> تصدير CSV</button><button className="admin-outline" onClick={() => { void loadOrders(); void loadContactMessages(); }} disabled={loadingOrders}><RefreshCw size={16} /> تحديث</button>
           <button className="admin-outline" onClick={() => void signOut()}><LogOut size={16} /> خروج</button>
         </div>
       </header>
