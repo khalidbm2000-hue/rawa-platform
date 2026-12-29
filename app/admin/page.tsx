@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { createClient, Session } from "@supabase/supabase-js";
 import { Download, LogOut, RefreshCw, Search, ShieldCheck } from "lucide-react";
 
@@ -82,6 +82,9 @@ export default function AdminPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [notice, setNotice] = useState("");
+  const [newOrderAlerts, setNewOrderAlerts] = useState<Order[]>([]);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>("default");
+  const seenOrderIdsRef = useRef<Set<string> | null>(null);
 
   useEffect(() => {
     if (!supabase) {
@@ -102,9 +105,9 @@ export default function AdminPage() {
     return () => listener.subscription.unsubscribe();
   }, [supabase]);
 
-  async function loadOrders() {
+  async function loadOrders(silent = false) {
     if (!supabase || !isAdmin) return;
-    setLoadingOrders(true);
+    if (!silent) setLoadingOrders(true);
     setNotice("");
     const { data, error } = await supabase
       .from("orders")
@@ -114,18 +117,55 @@ export default function AdminPage() {
       setNotice("تعذر تحميل الطلبات. تحقق من صلاحية المدير وسياسات قاعدة البيانات.");
     } else {
       const rows = (data ?? []) as Order[];
+      const knownIds = seenOrderIdsRef.current;
+      if (knownIds === null) {
+        seenOrderIdsRef.current = new Set(rows.map((order) => order.id));
+      } else {
+        const arriving = rows.filter((order) => !knownIds.has(order.id));
+        if (arriving.length > 0) {
+          setNewOrderAlerts((current) => [...arriving, ...current].slice(0, 10));
+          if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+            arriving.forEach((order) => new Notification("طلب جديد في رواء", {
+              body: `${order.reference_code || "طلب جديد"} — ${order.customer_name} — ${order.quantity} كرتون`,
+              tag: `rawa-order-${order.id}`,
+            }));
+          }
+        }
+        seenOrderIdsRef.current = new Set([...knownIds, ...rows.map((order) => order.id)]);
+      }
       setOrders(rows);
       setDrafts(Object.fromEntries(rows.map((order) => [order.id, {
         status: order.status,
         sold_quantity: String(order.sold_quantity ?? 0),
       }])));
     }
-    setLoadingOrders(false);
+    if (!silent) setLoadingOrders(false);
   }
 
   useEffect(() => {
     if (isAdmin) { void loadOrders(); void loadContactMessages(); }
   }, [isAdmin]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    if (typeof window !== "undefined" && "Notification" in window) {
+      setNotificationPermission(Notification.permission);
+    }
+    const interval = window.setInterval(() => { void loadOrders(true); }, 20000);
+    return () => window.clearInterval(interval);
+  }, [isAdmin]);
+
+  async function enableBrowserNotifications() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setNotice("هذا المتصفح لا يدعم إشعارات سطح المكتب.");
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    setNotificationPermission(permission);
+    setNotice(permission === "granted"
+      ? "تم تفعيل إشعارات الطلبات على هذا الجهاز."
+      : "لم يتم السماح بإشعارات المتصفح. ستظل التنبيهات ظاهرة داخل لوحة الإدارة.");
+  }
 
   async function loadContactMessages() {
     if (!supabase || !isAdmin) return;
@@ -292,10 +332,15 @@ export default function AdminPage() {
       <header className="admin-topbar">
         <div><p className="admin-kicker">RAWA / ADMIN</p><h1>إدارة الطلبات</h1></div>
         <div className="admin-actions">
-          <button className="admin-outline" onClick={exportCsv} disabled={visibleOrders.length === 0}><Download size={16} /> تصدير CSV</button><button className="admin-outline" onClick={() => { void loadOrders(); void loadContactMessages(); }} disabled={loadingOrders}><RefreshCw size={16} /> تحديث</button>
+          <button className="admin-outline" onClick={enableBrowserNotifications}>{notificationPermission === "granted" ? "إشعارات المتصفح مفعّلة" : "تفعيل إشعارات الجهاز"}</button><button className="admin-outline" onClick={exportCsv} disabled={visibleOrders.length === 0}><Download size={16} /> تصدير CSV</button><button className="admin-outline" onClick={() => { void loadOrders(); void loadContactMessages(); }} disabled={loadingOrders}><RefreshCw size={16} /> تحديث</button>
           <button className="admin-outline" onClick={() => void signOut()}><LogOut size={16} /> خروج</button>
         </div>
       </header>
+
+      {newOrderAlerts.length > 0 && <section className="admin-list-panel" aria-live="polite" style={{ marginBottom: 18, border: "1px solid #16a34a" }}>
+        <div className="admin-list-heading"><div><h2>طلبات جديدة وصلت</h2><p>تم اكتشاف {newOrderAlerts.length} طلب جديد منذ فتح لوحة الإدارة.</p></div><button className="admin-outline" onClick={() => setNewOrderAlerts([])}>إخفاء التنبيهات</button></div>
+        <div className="admin-order-list">{newOrderAlerts.map((order) => <article className="admin-order" key={order.id}><div className="admin-order-head"><div><strong>{order.customer_name}</strong><span>{order.reference_code || "طلب جديد"}</span></div><time>{new Date(order.created_at).toLocaleString("ar-SA")}</time></div><div className="admin-order-details"><span><b>الجوال:</b> {order.phone}</span><span><b>العلامة:</b> {order.brand}</span><span><b>الكمية:</b> {order.quantity} كرتون</span><span><b>الحي:</b> {order.district}</span></div></article>)}</div>
+      </section>}
 
       <section className="admin-stats">
         <article><span>إجمالي الطلبات</span><strong>{orders.length}</strong></article>
