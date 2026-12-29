@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { CheckCircle2, Droplets, MapPin, Package, Phone, ShieldCheck, Truck } from "lucide-react";
 
 type FormState = {
@@ -117,10 +118,10 @@ export default function Home() {
     <main className="min-h-screen overflow-hidden">
       <header className="site-header">
         <div className="container site-nav">
-          <a href="#" className="brand-lockup" aria-label="رواء الرئيسية">
+          <Link href="/" className="brand-lockup" aria-label="رواء الرئيسية">
             <span className="brand-mark"><Droplets size={25} strokeWidth={2.4} /></span>
             <span className="brand-wordmark"><strong>رواء</strong><small>RAWA</small></span>
-          </a>
+          </Link>
           <nav className="main-nav" aria-label="التنقل الرئيسي">
             <a href="#how">كيف تعمل رواء</a>
             <a href="#order">اطلب الآن</a>
@@ -230,7 +231,7 @@ export default function Home() {
         </form>
       </section>
 
-      <footer className="border-t border-slate-100 bg-white py-8"><div className="container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-right"><div className="flex items-center gap-2 font-extrabold text-slate-800"><Droplets size={19} className="text-blue-600"/> رواء RAWA</div><p className="text-xs text-slate-400">© {new Date().getFullYear()} رواء. جميع الحقوق محفوظة.</p><div className="flex flex-wrap items-center gap-4 text-xs text-slate-500"><a href="/privacy" className="hover:text-blue-600">سياسة الخصوصية</a><a href="/terms" className="hover:text-blue-600">الشروط والأحكام</a><a href="#contact" className="hover:text-blue-600">الاستفسارات والشكاوى</a><span>طلبات المياه في جدة</span></div></div></footer>
+      <footer className="border-t border-slate-100 bg-white py-8"><div className="container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-right"><div className="flex items-center gap-2 font-extrabold text-slate-800"><Droplets size={19} className="text-blue-600"/> رواء RAWA</div><p className="text-xs text-slate-400">© {new Date().getFullYear()} رواء. جميع الحقوق محفوظة.</p><div className="flex flex-wrap items-center gap-4 text-xs text-slate-500"><Link href="/privacy" className="hover:text-blue-600">سياسة الخصوصية</Link><Link href="/terms" className="hover:text-blue-600">الشروط والأحكام</Link><a href="#contact" className="hover:text-blue-600">الاستفسارات والشكاوى</a><span>طلبات المياه في جدة</span></div></div></footer>
     </main>
   );
 }
