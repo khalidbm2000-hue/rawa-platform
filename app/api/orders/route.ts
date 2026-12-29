@@ -3,6 +3,10 @@ import { createClient } from "@supabase/supabase-js";
 
 const MAX_BODY_BYTES = 16 * 1024;
 
+const ALLOWED_BRANDS = new Set(["صفاء","بيرين","هناء","لاقيسي","ڤڤيون","نوڤا","كيڤا","برو ماكس","ابيار","ليليا","اكويا","ميلاج","اكوا لايت"]);
+const SUPPLIER_PRICE_PER_CARTON_BY_VOLUME: Record<number, number> = { 600: 10, 330: 10, 200: 10 };
+const BOTTLES_PER_CARTON_BY_VOLUME: Record<number, number> = { 600: 30, 330: 40, 200: 48 };
+
 export async function POST(request: Request) {
   try {
     const contentType = request.headers.get("content-type") || "";
@@ -30,17 +34,26 @@ export async function POST(request: Request) {
     const phone = typeof input.phone === "string" ? input.phone.trim() : "";
     const brand = typeof input.brand === "string" ? input.brand.trim() : "";
     const quantity = Number(input.quantity);
+    const volumeMl = Number(input.volume_ml);
+    const supplierPrice = SUPPLIER_PRICE_PER_CARTON_BY_VOLUME[volumeMl];
+    const bottlesPerCarton = BOTTLES_PER_CARTON_BY_VOLUME[volumeMl];
     const district = typeof input.district === "string" ? input.district.trim() : "";
     const location = typeof input.delivery_location === "string" ? input.delivery_location.trim() : "";
     const notes = typeof input.notes === "string" ? input.notes.trim() : "";
     const website = typeof input.website === "string" ? input.website.trim() : "";
+
+    if (supplierPrice === undefined) {
+      return NextResponse.json({ error: "سعر هذا الحجم لم يُعتمد بعد. لن يتم تسجيل الطلب قبل عرض السعر النهائي عليك." }, { status: 409 });
+    }
 
     if (
       website.length > 0 ||
       name.length < 2 ||
       name.length > 100 ||
       !/^05\d{8}$/.test(phone) ||
-      brand !== "صفا" ||
+      !ALLOWED_BRANDS.has(brand) ||
+      ![200, 330, 600].includes(volumeMl) ||
+      !Number.isFinite(supplierPrice) || supplierPrice <= 0 ||
       !Number.isSafeInteger(quantity) ||
       quantity < 1 ||
       quantity > 10000 ||
@@ -75,6 +88,10 @@ export async function POST(request: Request) {
       customer_name: name,
       phone,
       brand,
+      volume_ml: volumeMl,
+      bottles_per_carton: bottlesPerCarton,
+      supplier_price_per_carton: supplierPrice,
+      customer_total: (supplierPrice + 2) * quantity,
       quantity,
       district,
       delivery_location: location,

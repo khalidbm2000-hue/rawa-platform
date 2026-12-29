@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "رواء | طلبات المياه بالجملة",
-  description: "اطلب كراتين المياه بالجملة في جدة بسهولة عبر رواء.",
+  title: "رواء | مياهك بخطوة أسهل",
+  description: "اختر من مجموعة من العلامات التجارية للمياه وأرسل طلبك بسهولة عبر منصة رواء في جدة.",
   applicationName: "RAWA",
 };
 
