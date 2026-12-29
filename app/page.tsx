@@ -123,11 +123,11 @@ export default function Home() {
             <span className="brand-wordmark"><strong>رواء</strong><small>RAWA</small></span>
           </Link>
           <nav className="main-nav" aria-label="التنقل الرئيسي">
-            <a href="#how">كيف تعمل رواء</a>
-            <a href="#order">اطلب الآن</a>
-            <a href="#contact">تواصل معنا</a>
+            <Link href="#how">كيف تعمل رواء</Link>
+            <Link href="#order">اطلب الآن</Link>
+            <Link href="#contact">تواصل معنا</Link>
           </nav>
-          <a href="#order" className="header-cta">ابدأ طلبك <span aria-hidden="true">←</span></a>
+          <Link href="#order" className="header-cta">ابدأ طلبك <span aria-hidden="true">←</span></Link>
         </div>
       </header>
 
@@ -138,8 +138,8 @@ export default function Home() {
             <h1 className="mt-6 text-4xl font-black leading-[1.35] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.65rem]">مياهك صارت أقرب</h1>
             <p className="mt-4 text-lg font-bold text-blue-700">بطلب أسهل وتجربة أريح</p><p className="mt-3 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">تحتاج كمية مياه لمكتبك أو منزلك أو منشأتك؟ اختر العلامة التجارية والكمية، وحدّد موقعك وأرسل طلبك بسهولة. بعدها يتواصل معك المورد مباشرة لتأكيد التفاصيل.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#order" className="primary-button">اطلب مياهك الآن <span aria-hidden>←</span></a>
-              <a href="#how" className="secondary-button">كيف تعمل رواء؟</a>
+              <Link href="#order" className="primary-button">اطلب مياهك الآن <span aria-hidden>←</span></Link>
+              <Link href="#how" className="secondary-button">كيف تعمل رواء؟</Link>
             </div>
             <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm font-semibold text-slate-600">
               <span className="inline-flex items-center gap-2"><MapPin size={17} className="text-blue-600" /> جدة حالياً</span>
@@ -231,7 +231,7 @@ export default function Home() {
         </form>
       </section>
 
-      <footer className="border-t border-slate-100 bg-white py-8"><div className="container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-right"><div className="flex items-center gap-2 font-extrabold text-slate-800"><Droplets size={19} className="text-blue-600"/> رواء RAWA</div><p className="text-xs text-slate-400">© {new Date().getFullYear()} رواء. جميع الحقوق محفوظة.</p><div className="flex flex-wrap items-center gap-4 text-xs text-slate-500"><Link href="/privacy" className="hover:text-blue-600">سياسة الخصوصية</Link><Link href="/terms" className="hover:text-blue-600">الشروط والأحكام</Link><a href="#contact" className="hover:text-blue-600">الاستفسارات والشكاوى</a><span>طلبات المياه في جدة</span></div></div></footer>
+      <footer className="border-t border-slate-100 bg-white py-8"><div className="container flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-right"><div className="flex items-center gap-2 font-extrabold text-slate-800"><Droplets size={19} className="text-blue-600"/> رواء RAWA</div><p className="text-xs text-slate-400">© {new Date().getFullYear()} رواء. جميع الحقوق محفوظة.</p><div className="flex flex-wrap items-center gap-4 text-xs text-slate-500"><Link href="/privacy" className="hover:text-blue-600">سياسة الخصوصية</Link><Link href="/terms" className="hover:text-blue-600">الشروط والأحكام</Link><Link href="#contact" className="hover:text-blue-600">الاستفسارات والشكاوى</Link><span>طلبات المياه في جدة</span></div></div></footer>
     </main>
   );
 }
