@@ -84,7 +84,10 @@ export async function POST(request: Request) {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
 
+    const referenceCode = `RA-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+
     const { error } = await supabase.from("orders").insert({
+      reference_code: referenceCode,
       customer_name: name,
       phone,
       brand,
@@ -107,7 +110,57 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ success: true }, { status: 201 });
+    const notificationEmail = process.env.ORDER_NOTIFICATION_EMAIL;
+    const resendApiKey = process.env.RESEND_API_KEY;
+    const resendFromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+
+    if (notificationEmail && resendApiKey) {
+      const orderTotal = (supplierPrice + 2) * quantity;
+      const adminUrl = "https://rawa-platform.vercel.app/admin";
+      const emailText = [
+        "يوجد طلب جديد في منصة رواء.",
+        "",
+        `رقم الطلب: ${referenceCode}`,
+        `اسم العميل: ${name}`,
+        `رقم الجوال: ${phone}`,
+        `العلامة التجارية: ${brand}`,
+        `حجم العبوة: ${volumeMl} مل`,
+        `عدد الكراتين: ${quantity}`,
+        `الحي: ${district}`,
+        `موقع التوصيل: ${location}`,
+        `الإجمالي للعميل: ${orderTotal} ريال`,
+        notes ? `ملاحظات: ${notes}` : "",
+        "",
+        `لوحة الإدارة: ${adminUrl}`,
+      ].filter(Boolean).join("\n");
+
+      try {
+        const emailResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: `رواء <${resendFromEmail}>`,
+            to: [notificationEmail],
+            subject: `طلب جديد في رواء - ${referenceCode}`,
+            text: emailText,
+          }),
+          signal: AbortSignal.timeout(8000),
+        });
+
+        if (!emailResponse.ok) {
+          console.error("Order notification email failed with status:", emailResponse.status);
+        }
+      } catch (emailError) {
+        console.error("Order notification email request failed:", emailError instanceof Error ? emailError.name : "unknown");
+      }
+    } else {
+      console.warn("Order notification email is not configured.");
+    }
+
+    return NextResponse.json({ success: true, reference_code: referenceCode }, { status: 201 });
   } catch {
     return NextResponse.json(
       { error: "حدث خطأ أثناء معالجة الطلب." },
